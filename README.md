@@ -1,66 +1,66 @@
 # Muse Manager
 
-Aplikasi Android pribadi untuk membuka beberapa akun Muse dari satu aplikasi. Profil awal: Joko dan Mamat. Profil lain bisa ditambah dari tombol Tambah profil, maksimal 12 profil.
+Aplikasi Android pribadi untuk membuka beberapa akun Muse dari satu aplikasi. Profil awal: Joko dan Mamat. Profil lain dapat ditambah melalui tombol Tambah profil, maksimal 12 profil.
 
-Setiap profil memakai slot proses Android sendiri dan folder data WebView sendiri melalui `WebView.setDataDirectorySuffix`. Metadata nama profil disimpan di file JSON internal aplikasi. Password tidak disimpan oleh aplikasi ini. Login dilakukan user di halaman resmi `https://muse.ai` di dalam WebView.
+Setiap profil memakai slot proses Android sendiri dan folder data WebView sendiri melalui `WebView.setDataDirectorySuffix`. Metadata nama profil disimpan dalam berkas JSON internal aplikasi. Kata sandi tidak disimpan oleh aplikasi ini. Pengguna masuk melalui halaman resmi `https://muse.ai` di dalam WebView.
 
-## PP profil
+## Foto profil
 
-PP tiap profil mengikuti akun Muse di profil itu. Caranya: buka profil, login di halaman Muse, ketuk tombol PP di header, lalu Sinkronkan PP dari Muse. Aplikasi mencari gambar avatar akun yang sedang tampil di halaman muse.ai, menyimpannya sebagai PNG kecil di penyimpanan internal per slot, lalu menampilkannya di daftar profil dan header. Sinkron hanya jalan atas ketukan user dan hanya dari halaman muse.ai. Password dan cookie tidak disalin keluar WebView.
+Foto profil tiap akun mengikuti akun Muse pada profil tersebut. Caranya: buka profil, masuk di halaman Muse, ketuk tombol Foto pada header, lalu pilih Sinkronkan dari Muse. Aplikasi mencari gambar avatar akun yang sedang tampil di halaman muse.ai, menyimpannya sebagai PNG kecil di penyimpanan internal per slot, lalu menampilkannya pada daftar akun dan header. Sinkronisasi hanya berjalan atas ketukan pengguna dan hanya dari halaman muse.ai. Kata sandi dan cookie tidak disalin keluar WebView.
 
-Bila avatar tidak ditemukan atau gagal diunduh, aplikasi memberi pesan jujur dan user bisa memilih gambar PP manual dari galeri lewat tombol PP atau menu Atur profil. PP bisa dihapus dari menu yang sama, dan ikut terhapus saat profil dihapus. Belum ada PP tampil inisial nama.
+Bila avatar tidak ditemukan atau gagal diunduh, aplikasi menampilkan pesan yang jelas. Pengguna dapat memilih foto dari galeri melalui tombol Foto atau menu profil. Foto profil dapat dihapus dari menu yang sama dan ikut terhapus saat profil dihapus. Bila belum ada foto, aplikasi menampilkan inisial nama.
 
 ## Pengaturan tampilan
 
-Tombol Pengaturan di layar profil membuka pilihan yang tersimpan otomatis:
+Ikon pengaturan pada layar utama membuka pilihan yang tersimpan otomatis dan dikelompokkan per bagian:
 
 - Mode Ikuti sistem, Terang, atau Gelap.
-- Warna aksen Oranye bakar, Hijau daun, Biru tinta, atau Merah bata. Teks putih di tombol aksen memenuhi kontras AA; garis aksen mode gelap memakai varian terang.
+- Warna aksen Oranye bakar, Hijau daun, Biru tinta, atau Merah bata. Teks putih pada tombol aksen memenuhi kontras AA; garis aksen mode gelap memakai varian terang.
 - Ukuran teks Kecil, Normal, atau Besar untuk aplikasi manager.
 - Kepadatan Rapat, Nyaman, atau Lega. Target sentuh utama tetap minimal 48dp.
 - Tata letak profil Daftar atau Grid dua kolom.
-- Bentuk PP Lingkaran atau Kotak membulat, dan ukuran PP Kecil, Normal, atau Besar.
+- Bentuk foto profil Lingkaran atau Kotak membulat, dan ukuran foto Kecil, Normal, atau Besar.
 - Label status sesi ditampilkan atau disembunyikan.
 - Gaya baris Berbingkai atau Datar.
 - Sudut tampilan Tajam, Lembut, atau Membulat.
 - Gerak Animasi hidup atau Kurangi gerak.
 
-Pengaturan diterapkan ke daftar profil, panel update, dialog aplikasi, layar pengaturan, dan chrome WebView. Isi halaman Muse resmi tidak diubah.
+Pengaturan diterapkan pada daftar akun, panel update, dialog aplikasi, layar pengaturan, dan header WebView. Isi halaman Muse resmi tidak diubah.
 
 ## Update otomatis
 
-Versi 1.1 ke atas mengecek `update.json` di repo ini setiap aplikasi dibuka. Bila `versionCode` manifest lebih tinggi, aplikasi menampilkan panel update. User tetap memilih sendiri kapan mengunduh dan memasang. Tidak ada update diam-diam.
+Versi 1.1 ke atas memeriksa `update.json` di repo ini setiap aplikasi dibuka. Bila `versionCode` manifest lebih tinggi, aplikasi menampilkan panel update. Pengguna tetap memilih sendiri kapan mengunduh dan memasang. Tidak ada update diam-diam.
 
-APK diterbitkan sebagai file teks base64 di folder `releases/` karena jalur publikasi repo ini hanya menerima snapshot UTF-8. Aplikasi mengunduh file itu, mendekodenya, memeriksa SHA-256 dan package/version APK, lalu membuka installer Android. Android tetap meminta konfirmasi instal dan, bila perlu, izin instal dari Muse Manager.
+APK diterbitkan sebagai berkas teks base64 di folder `releases/` karena jalur publikasi repo ini hanya menerima snapshot UTF-8. Aplikasi mengunduh berkas itu, mendekodenya, memeriksa SHA-256 serta package dan version APK, lalu membuka installer Android. Android tetap meminta konfirmasi instal dan, bila perlu, izin instal dari Muse Manager.
 
 Manifest saat ini:
 
-- `versionCode`: 3
-- `versionName`: 1.2
-- APK base64: `releases/muse-multi-manager-1.2.apk.b64`
+- `versionCode`: 4
+- `versionName`: 1.3
+- APK base64: `releases/muse-multi-manager-1.3.apk.b64`
 - SHA-256 APK hasil decode ada di `update.json`
 
 ## Instal manual
 
-1. Unduh APK dari rilis yang dibagikan pemilik aplikasi, atau decode file `.apk.b64` menjadi file `.apk`.
-2. Buka file APK di HP Android.
+1. Unduh APK dari rilis yang dibagikan pemilik aplikasi, atau decode berkas `.apk.b64` menjadi berkas `.apk`.
+2. Buka berkas APK di HP Android.
 3. Izinkan instal dari sumber ini bila Android meminta.
-4. Buka Muse Manager, pilih Joko atau Mamat, lalu login.
+4. Buka Muse Manager, pilih Joko atau Mamat, lalu masuk.
 
 APK ditandatangani kunci sideload pribadi, bukan rilis Play Store. Update berikutnya harus memakai kunci tanda tangan yang sama agar Android mengizinkan pemasangan di atas versi lama.
 
 ## Build
 
-Butuh JDK 17, Android SDK platform 35, build-tools 35.0.0, dan keystore penandatangan. Atur `JAVA_HOME`, `ANDROID_SDK_ROOT`, `KEYSTORE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, dan `KEY_PASSWORD`, lalu jalankan `./build.sh`. Keystore dan password tidak disimpan di repo.
+Butuh JDK 17, Android SDK platform 35, build-tools 35.0.0, dan keystore penandatangan. Atur `JAVA_HOME`, `ANDROID_SDK_ROOT`, `KEYSTORE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, dan `KEY_PASSWORD`, lalu jalankan `./build.sh`. Keystore dan kata sandi tidak disimpan di repo.
 
 ## Batasan
 
-- Belum dites di HP fisik atau emulator.
+- Belum dites di HP fisik atau emulator untuk versi ini.
 - Notifikasi push Muse resmi tidak tersedia dari WebView ini.
-- Login Google atau penyedia lain bisa menolak WebView. Itu keputusan penyedia login dan tidak dibypass.
-- Upload file memakai pemilih file Android, tetapi belum dites di perangkat.
+- Masuk melalui Google atau penyedia lain dapat ditolak WebView. Itu keputusan penyedia login dan tidak dibypass.
+- Unggah berkas memakai pemilih berkas Android, tetapi belum dites di perangkat.
 - Kamera dan mikrofon diminta hanya saat halaman meminta izin. Voice belum dites di perangkat.
-- Unduhan dari halaman dibuka lewat aplikasi lain yang bisa menangani tautan.
+- Unduhan dari halaman dibuka melalui aplikasi lain yang dapat menangani tautan.
 - Menghapus profil membersihkan cookie dan storage WebView slot tersebut sebelum metadata profil dihapus.
-- Sinkron PP bergantung pada avatar akun yang tampil di halaman Muse. Bila halaman berubah atau avatar tidak tampil, sinkron bisa gagal dan pilihan gambar manual adalah cadangannya. Belum terverifikasi di HP fisik.
-- Cek update butuh internet. Bila offline atau manifest gagal dibaca, daftar profil tetap bisa dipakai dan tombol Coba lagi tersedia.
+- Sinkronisasi foto profil bergantung pada avatar akun yang tampil di halaman Muse. Bila halaman berubah atau avatar tidak tampil, sinkronisasi dapat gagal dan pilihan foto dari galeri adalah cadangannya.
+- Pemeriksaan update membutuhkan internet. Bila offline atau manifest gagal dibaca, daftar akun tetap dapat dipakai dan tombol Coba lagi tersedia.

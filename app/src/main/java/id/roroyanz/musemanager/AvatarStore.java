@@ -7,10 +7,10 @@ import java.io.File;
 import java.io.FileOutputStream;
 
 /**
- * PP profil disimpan sebagai PNG kecil di penyimpanan internal aplikasi,
+ * Foto profil disimpan sebagai PNG kecil di penyimpanan internal aplikasi,
  * satu file per slot. File yang sama terbaca dari proses utama dan
- * proses slot karena masih satu aplikasi. Tidak ada password atau
- * cookie yang disimpan di sini, hanya gambar PP hasil sinkron/pilihan user.
+ * proses slot karena masih satu aplikasi. Tidak ada kata sandi atau
+ * cookie yang disimpan di sini, hanya foto hasil sinkron/pilihan pengguna.
  */
 final class AvatarStore {
     private static final int MAX_EDGE = 256;

@@ -63,6 +63,7 @@ abstract class SlotActivity extends Activity {
     private int slot;
     private String profileName;
     private LinearLayout avatarBox;
+    private TextView avatarStatus;
     private String pendingSyncToken;
 
     @Override
@@ -130,50 +131,53 @@ abstract class SlotActivity extends Activity {
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(Ui.dp(this, 10), Ui.dp(this, 8), Ui.dp(this, 10), Ui.dp(this, 8));
+        bar.setPadding(Ui.dp(this, 8), Ui.dp(this, 6), Ui.dp(this, 8), Ui.dp(this, 6));
         bar.setBackgroundColor(Ui.SURFACE);
 
-        Button profiles = Ui.button(this, "Profil", false);
-        profiles.setContentDescription("Kembali ke daftar profil");
+        Button profiles = Ui.iconButton(this, "←", "Kembali ke daftar profil");
         profiles.setOnClickListener(v -> finish());
-        bar.addView(profiles, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 48)));
+        bar.addView(profiles, new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
 
         avatarBox = new LinearLayout(this);
         avatarBox.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams avatarParams = new LinearLayout.LayoutParams(
-                Ui.dp(this, 48), Ui.dp(this, 48));
-        avatarParams.leftMargin = Ui.dp(this, 8);
+                Ui.dp(this, 44), Ui.dp(this, 48));
+        avatarParams.leftMargin = Ui.dp(this, 4);
         bar.addView(avatarBox, avatarParams);
         refreshAvatarThumb();
 
         LinearLayout titles = new LinearLayout(this);
         titles.setOrientation(LinearLayout.VERTICAL);
-        titles.setPadding(Ui.dp(this, 10), 0, Ui.dp(this, 6), 0);
-        TextView title = Ui.text(this, profileName == null ? "Muse" : profileName, 18, Ui.INK, true);
-        title.setSingleLine(true);
+        titles.setPadding(Ui.dp(this, 8), 0, Ui.dp(this, 8), 0);
+        TextView title = Ui.singleLine(Ui.text(this,
+                profileName == null ? "Muse" : profileName, 17, Ui.INK, true));
         titles.addView(title);
-        if (Ui.SHOW_STATUS) {
-            titles.addView(Ui.text(this, AvatarStore.exists(this, slot)
-                    ? "PP tersinkron" : "PP belum disinkronkan", 12, Ui.MUTED, false));
-        }
+        avatarStatus = Ui.singleLine(Ui.text(this, "", 12, Ui.MUTED, false));
+        avatarStatus.setVisibility(Ui.SHOW_STATUS ? View.VISIBLE : View.GONE);
+        titles.addView(avatarStatus);
+        refreshAvatarStatus();
         bar.addView(titles, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
-        Button avatarButton = Ui.button(this, "PP", false);
-        avatarButton.setContentDescription("Sinkronkan atau pilih PP profil ini");
+        Button avatarButton = Ui.button(this, "Foto", false);
+        avatarButton.setContentDescription("Atur foto profil akun ini");
+        avatarButton.setPadding(Ui.dp(this, 12), 0, Ui.dp(this, 12), 0);
         avatarButton.setOnClickListener(v -> showAvatarDialog());
         LinearLayout.LayoutParams avatarButtonParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 48));
         avatarButtonParams.rightMargin = Ui.dp(this, 8);
         bar.addView(avatarButton, avatarButtonParams);
 
-        Button reload = Ui.button(this, "Ulang", false);
-        reload.setContentDescription("Muat ulang halaman Muse");
+        Button reload = Ui.iconButton(this, "↻", "Muat ulang halaman Muse");
         reload.setOnClickListener(v -> {
             errorBox.setVisibility(View.GONE);
             webView.reload();
         });
-        bar.addView(reload, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 48)));
+        bar.addView(reload, new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
         root.addView(bar);
+        View divider = new View(this);
+        divider.setBackgroundColor(Ui.ACCENT_LINE);
+        root.addView(divider, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 2)));
 
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setMax(100);
@@ -186,7 +190,8 @@ abstract class SlotActivity extends Activity {
 
         loadingText = Ui.text(this, "Memuat Muse...", 14, Ui.MUTED, false);
         loadingText.setGravity(Gravity.CENTER);
-        loadingText.setBackgroundColor(Ui.PAPER);
+        loadingText.setBackground(Ui.box(this, Ui.SURFACE, Ui.LINE, Ui.RADIUS_BUTTON));
+        loadingText.setPadding(Ui.dp(this, 16), Ui.dp(this, 10), Ui.dp(this, 16), Ui.dp(this, 10));
         FrameLayout.LayoutParams loadingParams = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         loadingParams.bottomMargin = Ui.dp(this, 18);
@@ -213,7 +218,8 @@ abstract class SlotActivity extends Activity {
             if (webView.getUrl() == null) webView.loadUrl(START_URL);
             else webView.reload();
         });
-        errorBox.addView(retry, new LinearLayout.LayoutParams(Ui.dp(this, 180), Ui.dp(this, 52)));
+        errorBox.addView(retry, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 52)));
         frame.addView(errorBox, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
@@ -225,29 +231,32 @@ abstract class SlotActivity extends Activity {
         if (avatarBox == null) return;
         avatarBox.removeAllViews();
         avatarBox.addView(Ui.avatarView(this, profileName == null ? "Muse" : profileName, slot, 40));
+        refreshAvatarStatus();
+    }
+
+    private void refreshAvatarStatus() {
+        if (avatarStatus == null) return;
+        avatarStatus.setText(AvatarStore.exists(this, slot)
+                ? "Foto profil tersinkron" : "Belum disinkronkan");
     }
 
     private void showAvatarDialog() {
         List<String> items = new ArrayList<>();
-        items.add("Sinkronkan PP dari Muse");
-        items.add("Pilih gambar PP");
-        if (AvatarStore.exists(this, slot)) items.add("Hapus PP");
-        new AlertDialog.Builder(this)
-                .setTitle("PP " + (profileName == null ? "profil ini" : profileName))
-                .setMessage("Sinkron mengambil gambar avatar akun Muse yang sedang login di profil ini. "
-                        + "Pastikan halaman Muse sudah terbuka dan akunnya benar.")
-                .setItems(items.toArray(new CharSequence[0]), (dialog, which) -> {
-                    String choice = items.get(which);
-                    if ("Sinkronkan PP dari Muse".equals(choice)) syncAvatarFromPage();
-                    else if ("Pilih gambar PP".equals(choice)) pickAvatarFromGallery();
+        items.add("Sinkronkan dari Muse");
+        items.add("Pilih dari galeri");
+        if (AvatarStore.exists(this, slot)) items.add("Hapus foto profil");
+        Ui.showActionDialog(this,
+                "Foto profil " + (profileName == null ? "akun ini" : profileName),
+                "Sinkronkan foto dari akun Muse yang sedang login, atau pilih gambar dari galeri.",
+                items, "Sinkronkan dari Muse", choice -> {
+                    if ("Sinkronkan dari Muse".equals(choice)) syncAvatarFromPage();
+                    else if ("Pilih dari galeri".equals(choice)) pickAvatarFromGallery();
                     else {
                         AvatarStore.delete(this, slot);
                         refreshAvatarThumb();
-                        Toast.makeText(this, "PP dihapus.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Foto profil dihapus.", Toast.LENGTH_SHORT).show();
                     }
-                })
-                .setNegativeButton("Batal", null)
-                .show();
+                });
     }
 
     private void pickAvatarFromGallery() {
@@ -255,7 +264,7 @@ abstract class SlotActivity extends Activity {
         intent.setType("image/*");
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         try {
-            startActivityForResult(Intent.createChooser(intent, "Pilih gambar PP"), REQUEST_PICK_AVATAR);
+            startActivityForResult(Intent.createChooser(intent, "Pilih foto profil"), REQUEST_PICK_AVATAR);
         } catch (ActivityNotFoundException e) {
             Toast.makeText(this, "Aplikasi pemilih gambar tidak ditemukan.", Toast.LENGTH_LONG).show();
         }
@@ -275,12 +284,12 @@ abstract class SlotActivity extends Activity {
 
     private void syncAvatarFromPage() {
         if (webView == null || !isMuseHost(webView.getUrl())) {
-            Toast.makeText(this, "Buka halaman muse.ai dan login dulu, lalu sinkronkan PP.",
+            Toast.makeText(this, "Buka halaman muse.ai dan masuk dulu, lalu sinkronkan foto profil.",
                     Toast.LENGTH_LONG).show();
             return;
         }
         pendingSyncToken = UUID.randomUUID().toString();
-        Toast.makeText(this, "Mencari PP akun di halaman Muse...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Mencari foto profil akun di halaman Muse...", Toast.LENGTH_SHORT).show();
         webView.evaluateJavascript(avatarExtractionScript(pendingSyncToken), null);
     }
 
@@ -350,31 +359,31 @@ abstract class SlotActivity extends Activity {
         if (pendingSyncToken == null || !pendingSyncToken.equals(token)) return;
         pendingSyncToken = null;
         if (webView == null || !isMuseHost(webView.getUrl())) {
-            Toast.makeText(this, "Sinkron PP dibatalkan karena halaman bukan muse.ai.",
+            Toast.makeText(this, "Sinkronisasi dibatalkan karena halaman bukan muse.ai.",
                     Toast.LENGTH_LONG).show();
             return;
         }
         if ("none".equals(kind) || value == null || value.isEmpty()) {
-            Toast.makeText(this, "PP akun tidak ditemukan di halaman ini. "
-                    + "Pastikan sudah login, buka halaman utama Muse, lalu coba lagi. "
-                    + "Atau pilih gambar PP manual.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Foto profil akun tidak ditemukan di halaman ini. "
+                    + "Pastikan sudah masuk, buka halaman utama Muse, lalu coba lagi. "
+                    + "Atau pilih foto dari galeri.", Toast.LENGTH_LONG).show();
             return;
         }
         new Thread(() -> {
             boolean ok = false;
-            String error = "PP gagal disimpan. Coba lagi atau pilih gambar manual.";
+            String error = "Foto profil gagal disimpan. Coba lagi atau pilih foto dari galeri.";
             try {
                 if ("data".equals(kind)) {
                     ok = saveAvatarDataUrl(value);
                 } else if ("url".equals(kind)) {
                     ok = downloadAndSaveAvatar(value);
-                    if (!ok) error = "Gambar PP gagal diunduh. Coba lagi atau pilih gambar manual.";
+                    if (!ok) error = "Foto profil gagal diunduh. Coba lagi atau pilih foto dari galeri.";
                 }
             } catch (Exception ignored) {
             }
             boolean saved = ok;
             String message = saved
-                    ? "PP " + (profileName == null ? "profil" : profileName) + " tersinkron."
+                    ? "Foto profil " + (profileName == null ? "akun ini" : profileName) + " tersinkron."
                     : error;
             runOnUiThread(() -> {
                 if (saved) refreshAvatarThumb();
@@ -571,7 +580,7 @@ abstract class SlotActivity extends Activity {
                     boolean saved = ok;
                     runOnUiThread(() -> {
                         if (saved) refreshAvatarThumb();
-                        Toast.makeText(this, saved ? "PP disimpan." : "Gambar PP gagal dibaca. Coba gambar lain.",
+                        Toast.makeText(this, saved ? "Foto profil disimpan." : "Foto profil gagal dibaca. Coba gambar lain.",
                                 Toast.LENGTH_LONG).show();
                     });
                 }).start();

@@ -138,17 +138,23 @@ final class ThemeSettings {
     static boolean apply(Context context) {
         boolean dark = isDark(context);
         if (dark) {
-            Ui.PAPER = Color.rgb(24, 23, 20);
-            Ui.SURFACE = Color.rgb(34, 32, 28);
-            Ui.INK = Color.rgb(244, 238, 226);
-            Ui.MUTED = Color.rgb(198, 188, 170);
-            Ui.LINE = Color.rgb(82, 75, 64);
+            Ui.PAPER = Color.rgb(16, 22, 19);
+            Ui.SURFACE = Color.rgb(26, 33, 29);
+            Ui.INK = Color.rgb(241, 246, 242);
+            Ui.MUTED = Color.rgb(190, 202, 194);
+            Ui.LINE = Color.rgb(62, 76, 68);
+            Ui.HERO = Color.rgb(31, 43, 36);
+            Ui.HERO_TEXT = Color.rgb(248, 250, 247);
+            Ui.HERO_MUTED = Color.rgb(196, 209, 201);
         } else {
-            Ui.PAPER = Color.rgb(246, 241, 231);
-            Ui.SURFACE = Color.rgb(255, 252, 245);
-            Ui.INK = Color.rgb(29, 27, 22);
-            Ui.MUTED = Color.rgb(82, 76, 66);
-            Ui.LINE = Color.rgb(216, 207, 190);
+            Ui.PAPER = Color.rgb(238, 243, 240);
+            Ui.SURFACE = Color.rgb(255, 255, 255);
+            Ui.INK = Color.rgb(23, 32, 27);
+            Ui.MUTED = Color.rgb(78, 92, 84);
+            Ui.LINE = Color.rgb(205, 216, 209);
+            Ui.HERO = Color.rgb(23, 32, 27);
+            Ui.HERO_TEXT = Color.rgb(248, 250, 247);
+            Ui.HERO_MUTED = Color.rgb(196, 209, 201);
         }
         String accent = accent(context);
         Ui.ACCENT = accentColor(accent);

@@ -1,8 +1,1 @@
-{
-  "versionCode": 3,
-  "versionName": "1.2",
-  "apkBase64Url": "https://raw.githubusercontent.com/roroyanzz/muse-manager/main/releases/muse-multi-manager-1.2.apk.b64",
-  "sha256": "72c2b2214c4d126951b1bef931f2a59112bf1af1e58bd601d39b5a8f78e400a3",
-  "apkSizeBytes": 58095,
-  "notes": "PP tiap profil bisa disinkronkan dari akun Muse yang sedang login, plus pengaturan UI/UX: tata letak daftar/grid, bentuk dan ukuran PP, label status, gaya baris, sudut tampilan, dan gerak."
-}
+{"apkBase64Url":"https://raw.githubusercontent.com/roroyanzz/muse-manager/main/releases/muse-multi-manager-1.3.apk.b64","apkSizeBytes":58095,"notes":"Tampilan baru yang lebih segar dan profesional, header akun ringkas, dialog foto profil yang jelas, dan Pengaturan berkelompok.","sha256":"6a8c0e231e26621bd2c439ce5d2511b8f43a0f4380aafa30bba26ea5e090b0fa","versionCode":4,"versionName":"1.3"}

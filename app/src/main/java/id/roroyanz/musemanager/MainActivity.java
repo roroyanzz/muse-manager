@@ -32,7 +32,8 @@ public class MainActivity extends Activity {
     private ProfileStore store;
     private List<ProfileStore.Profile> profiles;
     private LinearLayout list;
-    private TextView empty;
+    private View empty;
+    private TextView accountsTitle;
     private String pendingDeleteId;
     private Updater updater;
     private LinearLayout updatePanel;
@@ -66,9 +67,19 @@ public class MainActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(Ui.space(this, 20), Ui.space(this, 28), Ui.space(this, 20), Ui.space(this, 28));
+        root.setPadding(Ui.space(this, 20), Ui.space(this, 24), Ui.space(this, 20), Ui.space(this, 28));
         scroll.addView(root, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        LinearLayout hero = new LinearLayout(this);
+        hero.setOrientation(LinearLayout.VERTICAL);
+        hero.setBackground(Ui.box(this, Ui.HERO, android.graphics.Color.TRANSPARENT,
+                Math.max(Ui.RADIUS_ROW, 14)));
+        hero.setPadding(Ui.dp(this, 18), Ui.dp(this, 18), Ui.dp(this, 18), Ui.dp(this, 18));
+        LinearLayout.LayoutParams heroParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        heroParams.bottomMargin = Ui.dp(this, 16);
+        hero.setLayoutParams(heroParams);
 
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
@@ -76,32 +87,52 @@ public class MainActivity extends Activity {
         ImageView cat = new ImageView(this);
         cat.setImageResource(R.drawable.cat_mark);
         cat.setContentDescription("Kucing hitam");
+        cat.setBackground(Ui.box(this, Ui.HERO_TEXT, android.graphics.Color.TRANSPARENT, 12));
+        cat.setPadding(Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6));
         header.addView(cat, new LinearLayout.LayoutParams(Ui.dp(this, 52), Ui.dp(this, 52)));
 
         LinearLayout titleBox = new LinearLayout(this);
         titleBox.setOrientation(LinearLayout.VERTICAL);
-        titleBox.setPadding(Ui.dp(this, 14), 0, 0, 0);
-        titleBox.addView(Ui.text(this, "Muse Manager", 26, Ui.INK, true));
-        titleBox.addView(Ui.text(this, "Pilih akun yang mau dibuka.", 15, Ui.MUTED, false));
+        titleBox.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 8), 0);
+        titleBox.addView(Ui.singleLine(Ui.text(this, "Muse Manager", 24, Ui.HERO_TEXT, true)));
+        titleBox.addView(Ui.singleLine(Ui.text(this, "Semua akun, satu tempat", 14, Ui.HERO_MUTED, false)));
         header.addView(titleBox, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        android.widget.Button settings = Ui.button(this, "Pengaturan", false);
-        settings.setContentDescription("Buka pengaturan tampilan");
+        android.widget.Button settings = Ui.iconButton(this, "⚙", "Buka pengaturan tampilan");
+        settings.setTextColor(Ui.HERO_TEXT);
+        settings.setBackground(Ui.box(this, Ui.HERO, Ui.HERO_MUTED, Ui.RADIUS_BUTTON));
         settings.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
-        header.addView(settings, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 48)));
-        root.addView(header);
+        header.addView(settings, new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
+        hero.addView(header);
 
         TextView note = Ui.text(this,
-                "Login tetap di halaman resmi Muse. Aplikasi ini tidak menyimpan password.",
-                14, Ui.MUTED, false);
-        note.setPadding(0, Ui.dp(this, 18), 0, Ui.dp(this, 18));
-        root.addView(note);
+                "Pilih akun untuk dibuka. Masuk tetap melalui halaman resmi Muse, tanpa menyimpan kata sandi.",
+                13, Ui.HERO_MUTED, false);
+        note.setPadding(0, Ui.dp(this, 14), 0, 0);
+        hero.addView(note);
+        root.addView(hero);
+        Ui.animateIn(hero, 0);
         root.addView(buildUpdatePanel());
 
-        empty = Ui.text(this,
-                "Belum ada profil. Tambah profil dulu, lalu login di halaman Muse.",
-                16, Ui.INK, false);
-        empty.setBackground(Ui.rowBackground(this));
-        empty.setPadding(Ui.dp(this, 16), Ui.dp(this, 18), Ui.dp(this, 16), Ui.dp(this, 18));
+        accountsTitle = Ui.text(this,
+                "Akun · " + profiles.size() + " dari 12", 17, Ui.INK, true);
+        accountsTitle.setPadding(0, 0, 0, Ui.dp(this, 10));
+        root.addView(accountsTitle);
+
+        LinearLayout emptyBox = new LinearLayout(this);
+        emptyBox.setOrientation(LinearLayout.VERTICAL);
+        emptyBox.setBackground(Ui.rowBackground(this));
+        emptyBox.setPadding(Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16));
+        emptyBox.addView(Ui.text(this, "Belum ada akun", 16, Ui.INK, true));
+        TextView emptyDetail = Ui.text(this,
+                "Tambahkan akun, lalu masuk melalui halaman resmi Muse.",
+                14, Ui.MUTED, false);
+        emptyDetail.setPadding(0, Ui.dp(this, 4), 0, 0);
+        emptyBox.addView(emptyDetail);
+        LinearLayout.LayoutParams emptyParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        emptyParams.bottomMargin = Ui.dp(this, 10);
+        emptyBox.setLayoutParams(emptyParams);
+        empty = emptyBox;
         root.addView(empty);
 
         list = new LinearLayout(this);
@@ -159,11 +190,11 @@ public class MainActivity extends Activity {
         updateSecondary = Ui.button(this, "Nanti", false);
         updateSecondary.setVisibility(View.GONE);
         actions.addView(updateSecondary, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 48)));
-        updatePrimary = Ui.button(this, "Cek lagi", false);
+                0, Ui.dp(this, 48), 1));
+        updatePrimary = Ui.button(this, "Cek lagi", true);
         updatePrimary.setVisibility(View.GONE);
         LinearLayout.LayoutParams primaryParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 48));
+                0, Ui.dp(this, 48), 1);
         primaryParams.leftMargin = Ui.dp(this, 10);
         actions.addView(updatePrimary, primaryParams);
         return updatePanel;
@@ -276,7 +307,7 @@ public class MainActivity extends Activity {
             recreate();
             return;
         }
-        // PP bisa baru disinkronkan dari dalam profil, jadi daftar digambar ulang.
+        // Foto profil bisa baru disinkronkan dari dalam akun, jadi daftar digambar ulang.
         if (list != null && profiles != null) renderProfiles();
         if (downloadedUpdate != null && pendingUpdate != null && updater != null) {
             updateListener.onDownloadReady(pendingUpdate, downloadedUpdate);
@@ -290,6 +321,9 @@ public class MainActivity extends Activity {
     }
 
     private void renderProfiles() {
+        if (accountsTitle != null) {
+            accountsTitle.setText("Akun · " + profiles.size() + " dari 12");
+        }
         list.removeAllViews();
         empty.setVisibility(profiles.isEmpty() ? View.VISIBLE : View.GONE);
         if (Ui.PROFILE_GRID) {
@@ -340,15 +374,17 @@ public class MainActivity extends Activity {
         cell.setContentDescription("Buka profil " + profile.name);
         cell.setOnClickListener(v -> openProfile(profile));
         cell.addView(Ui.avatarView(this, profile.name, profile.slot, Ui.AVATAR_DP));
-        TextView name = Ui.text(this, profile.name, 18, Ui.INK, true);
+        TextView name = Ui.singleLine(Ui.text(this, profile.name, 17, Ui.INK, true));
         name.setGravity(Gravity.CENTER);
         name.setPadding(0, Ui.dp(this, 10), 0, 0);
-        cell.addView(name);
+        cell.addView(name, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         if (Ui.SHOW_STATUS) {
-            TextView status = Ui.text(this, AvatarStore.exists(this, profile.slot)
-                    ? "PP tersinkron. Sesi terpisah." : "Sesi terpisah.", 12, Ui.MUTED, false);
+            TextView status = Ui.singleLine(Ui.text(this, AvatarStore.exists(this, profile.slot)
+                    ? "Foto tersinkron" : "Sesi terpisah", 12, Ui.MUTED, false));
             status.setGravity(Gravity.CENTER);
-            cell.addView(status);
+            cell.addView(status, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
         android.widget.Button manage = Ui.button(this, "Atur", false);
         manage.setContentDescription("Atur profil " + profile.name);
@@ -381,19 +417,21 @@ public class MainActivity extends Activity {
         LinearLayout labels = new LinearLayout(this);
         labels.setOrientation(LinearLayout.VERTICAL);
         labels.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 8), 0);
-        labels.addView(Ui.text(this, profile.name, 19, Ui.INK, true));
+        labels.addView(Ui.singleLine(Ui.text(this, profile.name, 18, Ui.INK, true)));
         if (Ui.SHOW_STATUS) {
-            labels.addView(Ui.text(this, AvatarStore.exists(this, profile.slot)
-                    ? "Ketuk untuk membuka. PP tersinkron, sesi terpisah."
-                    : "Ketuk untuk membuka. Sesi terpisah.", 13, Ui.MUTED, false));
+            labels.addView(Ui.singleLine(Ui.text(this, AvatarStore.exists(this, profile.slot)
+                    ? "Foto profil tersinkron · Sesi terpisah"
+                    : "Sesi terpisah", 13, Ui.MUTED, false)));
         }
         row.addView(labels, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
-        android.widget.Button manage = Ui.button(this, "Atur", false);
-        manage.setContentDescription("Atur profil " + profile.name);
+        TextView chevron = Ui.text(this, "›", 24, Ui.MUTED, false);
+        chevron.setGravity(Gravity.CENTER);
+        row.addView(chevron, new LinearLayout.LayoutParams(Ui.dp(this, 24), Ui.dp(this, 48)));
+        android.widget.Button manage = Ui.iconButton(this, "⋯", "Atur profil " + profile.name);
         LinearLayout.LayoutParams manageParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 48));
-        manageParams.leftMargin = Ui.dp(this, 8);
+                Ui.dp(this, 48), Ui.dp(this, 48));
+        manageParams.leftMargin = Ui.dp(this, 4);
         manage.setOnClickListener(v -> showManageDialog(profile));
         row.addView(manage, manageParams);
         return row;
@@ -425,7 +463,7 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this)
                 .setTitle(existing == null ? "Tambah profil" : "Ganti nama profil")
                 .setMessage(existing == null
-                        ? "Kasih nama bebas. Login akunnya nanti di halaman Muse."
+                        ? "Beri nama profil. Akun dapat dimasuki nanti melalui halaman Muse."
                         : "Nama baru hanya mengubah label profil.")
                 .setView(input)
                 .setNegativeButton("Batal", null)
@@ -438,7 +476,7 @@ public class MainActivity extends Activity {
                     if (existing == null) {
                         int slot = ProfileStore.firstFreeSlot(profiles);
                         if (slot < 0) {
-                            Toast.makeText(this, "Sudah 12 profil. Hapus satu dulu.", Toast.LENGTH_LONG).show();
+                            Toast.makeText(this, "Batas 12 profil tercapai. Hapus satu profil untuk menambah lagi.", Toast.LENGTH_LONG).show();
                             return;
                         }
                         profiles.add(new ProfileStore.Profile(UUID.randomUUID().toString(), name, slot));
@@ -456,24 +494,21 @@ public class MainActivity extends Activity {
     private void showManageDialog(ProfileStore.Profile profile) {
         List<String> items = new ArrayList<>();
         items.add("Ganti nama");
-        items.add("Pilih gambar PP");
-        if (AvatarStore.exists(this, profile.slot)) items.add("Hapus PP");
+        items.add("Pilih foto dari galeri");
+        if (AvatarStore.exists(this, profile.slot)) items.add("Hapus foto profil");
         items.add("Hapus profil");
-        new AlertDialog.Builder(this)
-                .setTitle(profile.name)
-                .setMessage("PP mengikuti akun Muse: buka profil, login, lalu ketuk tombol PP dan Sinkronkan PP.")
-                .setItems(items.toArray(new CharSequence[0]), (dialog, which) -> {
-                    String choice = items.get(which);
+        Ui.showActionDialog(this, profile.name,
+                "Foto profil dapat disinkronkan dari dalam akun Muse atau dipilih dari galeri.",
+                items, null, choice -> {
                     if ("Ganti nama".equals(choice)) showNameDialog(profile);
-                    else if ("Pilih gambar PP".equals(choice)) pickAvatar(profile);
-                    else if ("Hapus PP".equals(choice)) {
+                    else if ("Pilih foto dari galeri".equals(choice)) pickAvatar(profile);
+                    else if ("Hapus foto profil".equals(choice)) {
                         AvatarStore.delete(this, profile.slot);
                         renderProfiles();
-                        Toast.makeText(this, "PP " + profile.name + " dihapus.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Foto profil " + profile.name + " dihapus.",
+                                Toast.LENGTH_SHORT).show();
                     } else confirmDelete(profile);
-                })
-                .setNegativeButton("Batal", null)
-                .show();
+                });
     }
 
     private void pickAvatar(ProfileStore.Profile profile) {
@@ -482,7 +517,7 @@ public class MainActivity extends Activity {
         intent.setType("image/*");
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         try {
-            startActivityForResult(Intent.createChooser(intent, "Pilih gambar PP"), REQUEST_PICK_AVATAR);
+            startActivityForResult(Intent.createChooser(intent, "Pilih foto profil"), REQUEST_PICK_AVATAR);
         } catch (Exception e) {
             pendingAvatarProfile = null;
             Toast.makeText(this, "Aplikasi pemilih gambar tidak ditemukan.", Toast.LENGTH_LONG).show();
@@ -506,9 +541,9 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (saved) {
                     renderProfiles();
-                    Toast.makeText(this, "PP " + profile.name + " disimpan.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Foto profil " + profile.name + " disimpan.", Toast.LENGTH_SHORT).show();
                 } else {
-                    Toast.makeText(this, "Gambar PP gagal dibaca. Coba gambar lain.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, "Foto profil gagal dibaca. Coba gambar lain.", Toast.LENGTH_LONG).show();
                 }
             });
         }).start();
@@ -517,7 +552,7 @@ public class MainActivity extends Activity {
     private void confirmDelete(ProfileStore.Profile profile) {
         new AlertDialog.Builder(this)
                 .setTitle("Hapus " + profile.name + "?")
-                .setMessage("Profil dan sesi login di slot ini akan dihapus dari aplikasi.")
+                .setMessage("Profil, foto profil, dan sesi masuk pada slot ini akan dihapus dari aplikasi.")
                 .setNegativeButton("Batal", null)
                 .setPositiveButton("Hapus", (dialog, which) -> {
                     pendingDeleteId = profile.id;

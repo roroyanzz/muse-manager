@@ -1,5 +1,6 @@
 package id.roroyanz.musemanager;
 
+import android.app.AlertDialog;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -7,13 +8,18 @@ import android.graphics.Outline;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
+import java.util.List;
 
 final class Ui {
     static int PAPER = Color.rgb(246, 241, 231);
@@ -24,6 +30,9 @@ final class Ui {
     static int ACCENT = Color.rgb(176, 62, 24);
     static int ACCENT_LINE = Color.rgb(176, 62, 24);
     static int ACCENT_DARK = Color.rgb(138, 45, 16);
+    static int HERO = Color.rgb(23, 32, 27);
+    static int HERO_TEXT = Color.rgb(248, 250, 247);
+    static int HERO_MUTED = Color.rgb(196, 209, 201);
 
     static float TEXT_SCALE = 1.0f;
     static float DENSITY = 1.0f;
@@ -79,25 +88,89 @@ final class Ui {
         button.setMinimumHeight(dp(context, 48));
         button.setGravity(Gravity.CENTER);
         button.setPadding(dp(context, 16), 0, dp(context, 16), 0);
+        button.setSingleLine(true);
+        button.setEllipsize(TextUtils.TruncateAt.END);
         return button;
     }
 
+    /** Tombol ikon ringkas untuk header sempit; target sentuh tetap 48dp. */
+    static Button iconButton(Context context, String glyph, String description) {
+        Button button = button(context, glyph, false);
+        button.setTextSize(20 * TEXT_SCALE);
+        button.setPadding(0, 0, 0, 0);
+        button.setMinWidth(dp(context, 48));
+        button.setMinimumWidth(dp(context, 48));
+        button.setContentDescription(description);
+        return button;
+    }
+
+    /** Teks satu baris yang memotong rapi, bukan pecah per kata. */
+    static TextView singleLine(TextView view) {
+        view.setSingleLine(true);
+        view.setEllipsize(TextUtils.TruncateAt.END);
+        return view;
+    }
+
+    interface ActionListener {
+        void onAction(String label);
+    }
+
     /**
-     * PP profil: gambar hasil sinkron/pilihan user bila ada, kalau belum
-     * ada tampil inisial nama. Bentuk mengikuti pengaturan avatar.
+     * Dialog aksi dengan isi yang bisa digulir. Semua aksi tampil sebagai
+     * tombol penuh, jadi tidak ada pilihan yang tersembunyi di bawah
+     * penjelasan seperti pada AlertDialog pesan plus daftar.
+     */
+    static void showActionDialog(Context context, String title, String message,
+                                 List<String> actions, String primaryAction,
+                                 ActionListener listener) {
+        ScrollView scroll = new ScrollView(context);
+        scroll.setFillViewport(false);
+        LinearLayout content = new LinearLayout(context);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(context, 20), dp(context, 8), dp(context, 20), dp(context, 8));
+        if (message != null && !message.isEmpty()) {
+            TextView detail = text(context, message, 15, MUTED, false);
+            detail.setPadding(0, 0, 0, dp(context, 14));
+            content.addView(detail);
+        }
+        AlertDialog dialog = new AlertDialog.Builder(context)
+                .setTitle(title)
+                .setView(scroll)
+                .setNegativeButton("Batal", null)
+                .create();
+        for (String action : actions) {
+            Button button = button(context, action, action.equals(primaryAction));
+            button.setGravity(Gravity.CENTER);
+            button.setOnClickListener(v -> {
+                dialog.dismiss();
+                listener.onAction(action);
+            });
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(context, 52));
+            params.bottomMargin = dp(context, 10);
+            content.addView(button, params);
+        }
+        scroll.addView(content, new ScrollView.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        dialog.show();
+    }
+
+    /**
+     * Foto profil: gambar hasil sinkron/pilihan user bila ada, kalau belum
+     * ada tampil inisial nama. Bentuk mengikuti pengaturan foto profil.
      */
     static FrameLayout avatarView(Context context, String name, int slot, int sizeDp) {
         FrameLayout frame = new FrameLayout(context);
         int size = dp(context, sizeDp);
         frame.setLayoutParams(new FrameLayout.LayoutParams(size, size));
-        frame.setContentDescription("PP profil " + name);
+        frame.setContentDescription("Foto profil " + name);
 
         Bitmap bitmap = AvatarStore.load(context, slot);
         if (bitmap != null) {
             ImageView image = new ImageView(context);
             image.setImageBitmap(bitmap);
             image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            image.setContentDescription("PP profil " + name);
+            image.setContentDescription("Foto profil " + name);
             clipShape(context, image);
             frame.addView(image, new FrameLayout.LayoutParams(size, size));
         } else {
@@ -139,10 +212,12 @@ final class Ui {
     static void animateIn(View view, int index) {
         if (!MOTION_ON) return;
         view.setAlpha(0f);
-        view.setTranslationY(dp(view.getContext(), 10));
-        view.animate().alpha(1f).translationY(0f)
-                .setDuration(220)
-                .setStartDelay(Math.min(index, 8) * 35L)
+        view.setTranslationY(dp(view.getContext(), 12));
+        view.setScaleX(0.99f);
+        view.setScaleY(0.99f);
+        view.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
+                .setDuration(260)
+                .setStartDelay(Math.min(index, 8) * 40L)
                 .start();
     }
 }
