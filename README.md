@@ -4,6 +4,17 @@ Aplikasi Android pribadi untuk membuka beberapa akun Muse dari satu aplikasi. Pr
 
 Setiap profil memakai slot proses Android sendiri dan folder data WebView sendiri melalui `WebView.setDataDirectorySuffix`. Metadata nama profil disimpan di file JSON internal aplikasi. Password tidak disimpan oleh aplikasi ini. Login dilakukan user di halaman resmi `https://muse.ai` di dalam WebView.
 
+## Pengaturan tampilan
+
+Tombol Pengaturan di layar profil membuka pilihan yang tersimpan otomatis:
+
+- Mode Ikuti sistem, Terang, atau Gelap.
+- Warna aksen Oranye bakar, Hijau daun, Biru tinta, atau Merah bata. Teks putih di tombol aksen memenuhi kontras AA; garis aksen mode gelap memakai varian terang.
+- Ukuran teks Kecil, Normal, atau Besar untuk aplikasi manager.
+- Kepadatan Rapat, Nyaman, atau Lega. Target sentuh utama tetap minimal 48dp.
+
+Pengaturan diterapkan ke daftar profil, panel update, dialog aplikasi, layar pengaturan, dan chrome WebView. Isi halaman Muse resmi tidak diubah.
+
 ## Update otomatis
 
 Versi 1.1 mengecek `update.json` di repo ini setiap aplikasi dibuka. Bila `versionCode` manifest lebih tinggi, aplikasi menampilkan panel update. User tetap memilih sendiri kapan mengunduh dan memasang. Tidak ada update diam-diam.

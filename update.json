@@ -2,7 +2,7 @@
   "versionCode": 2,
   "versionName": "1.1",
   "apkBase64Url": "https://raw.githubusercontent.com/roroyanzz/muse-manager/main/releases/muse-multi-manager-1.1.apk.b64",
-  "sha256": "3cf10a1e8d43b9bb5c333d1eaefbe8ba7f5ca3acebc2dcd70dcadf94584dd03b",
-  "apkSizeBytes": 41711,
-  "notes": "Menambah cek update otomatis dengan verifikasi SHA-256 sebelum instal."
+  "sha256": "2d491988907cdca6bbda04ebdcf3e904ff4fa1cdca989e567c1f7dcd97b46962",
+  "apkSizeBytes": 45807,
+  "notes": "Menambah cek update otomatis terverifikasi SHA-256 dan Pengaturan tampilan."
 }

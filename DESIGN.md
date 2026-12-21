@@ -11,3 +11,5 @@ Reading this as: aplikasi utilitas pribadi Android untuk roroyanz memilih akun M
 - Gerak hanya progress muat WebView dan progress unduhan update. Tidak ada animasi dekoratif.
 - Panel update memakai permukaan kertas yang sama dengan baris profil, bukan kartu promosi. Teksnya menyebut versi, ukuran, hash yang cocok, dan langkah Android berikutnya supaya keputusan instal jelas.
 - Error cek update tidak menutup daftar profil. Panel hanya memberi pesan jujur dan tombol Coba lagi.
+- Pengaturan memberi mode sistem/terang/gelap, empat aksen terbatas, ukuran teks, dan kepadatan. Pilihan memakai baris radio besar dengan label Dipilih, bukan swatch tanpa nama.
+- Aksen tombol tetap gelap supaya teks putih kontras AA. Di mode gelap, garis pilihan dan progress memakai varian aksen terang supaya tetap terlihat.

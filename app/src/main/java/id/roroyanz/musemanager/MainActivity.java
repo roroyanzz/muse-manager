@@ -36,14 +36,18 @@ public class MainActivity extends Activity {
     private android.widget.Button updateSecondary;
     private Updater.UpdateInfo pendingUpdate;
     private File downloadedUpdate;
+    private String themeSignature;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        boolean dark = ThemeSettings.apply(this);
+        setTheme(dark ? R.style.AppTheme_Dark : R.style.AppTheme);
         super.onCreate(savedInstanceState);
         store = new ProfileStore(this);
         profiles = store.load();
         setContentView(buildScreen());
         renderProfiles();
+        themeSignature = ThemeSettings.signature(this);
         updater = new Updater(this, updateListener);
         updater.check();
     }
@@ -55,7 +59,7 @@ public class MainActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(Ui.dp(this, 20), Ui.dp(this, 28), Ui.dp(this, 20), Ui.dp(this, 28));
+        root.setPadding(Ui.space(this, 20), Ui.space(this, 28), Ui.space(this, 20), Ui.space(this, 28));
         scroll.addView(root, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -73,6 +77,10 @@ public class MainActivity extends Activity {
         titleBox.addView(Ui.text(this, "Muse Manager", 26, Ui.INK, true));
         titleBox.addView(Ui.text(this, "Pilih akun yang mau dibuka.", 15, Ui.MUTED, false));
         header.addView(titleBox, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        android.widget.Button settings = Ui.button(this, "Pengaturan", false);
+        settings.setContentDescription("Buka pengaturan tampilan");
+        settings.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
+        header.addView(settings, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 48)));
         root.addView(header);
 
         TextView note = Ui.text(this,
@@ -126,6 +134,7 @@ public class MainActivity extends Activity {
 
         updateProgress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         updateProgress.setMax(100);
+        updateProgress.setProgressTintList(android.content.res.ColorStateList.valueOf(Ui.ACCENT_LINE));
         updateProgress.setVisibility(View.GONE);
         LinearLayout.LayoutParams progressParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 8));
@@ -248,8 +257,18 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onConfigurationChanged(android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        recreate();
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
+        if (themeSignature != null && !themeSignature.equals(ThemeSettings.signature(this))) {
+            recreate();
+            return;
+        }
         if (downloadedUpdate != null && pendingUpdate != null && updater != null) {
             updateListener.onDownloadReady(pendingUpdate, downloadedUpdate);
         }
@@ -274,12 +293,12 @@ public class MainActivity extends Activity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setBackground(Ui.box(this, Ui.SURFACE, Ui.LINE, 8));
-        row.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 10), Ui.dp(this, 12));
+        row.setPadding(Ui.space(this, 14), Ui.space(this, 12), Ui.space(this, 10), Ui.space(this, 12));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         params.bottomMargin = Ui.dp(this, 10);
         row.setLayoutParams(params);
-        row.setMinimumHeight(Ui.dp(this, 72));
+        row.setMinimumHeight(Math.max(Ui.dp(this, 64), Ui.space(this, 72)));
         row.setClickable(true);
         row.setFocusable(true);
         row.setContentDescription("Buka profil " + profile.name);

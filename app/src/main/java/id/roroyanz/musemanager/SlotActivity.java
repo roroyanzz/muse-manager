@@ -53,6 +53,8 @@ abstract class SlotActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        boolean dark = ThemeSettings.apply(this);
+        setTheme(dark ? R.style.AppTheme_Dark : R.style.AppTheme);
         super.onCreate(savedInstanceState);
         int slot = getIntent().getIntExtra(EXTRA_SLOT, slotNumber());
         clearOnly = getIntent().getBooleanExtra(EXTRA_CLEAR_ONLY, false);
@@ -136,7 +138,7 @@ abstract class SlotActivity extends Activity {
 
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setMax(100);
-        progress.setProgressTintList(android.content.res.ColorStateList.valueOf(Ui.ACCENT));
+        progress.setProgressTintList(android.content.res.ColorStateList.valueOf(Ui.ACCENT_LINE));
         root.addView(progress, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 4)));
 
         FrameLayout frame = new FrameLayout(this);
