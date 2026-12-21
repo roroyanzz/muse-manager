@@ -255,11 +255,12 @@ final class Updater {
     }
 
     private HttpURLConnection open(String address) throws Exception {
-        HttpURLConnection connection = (HttpURLConnection) new URL(address).openConnection();
+        HttpURLConnection connection = (HttpURLConnection) new URL(cacheBusted(address)).openConnection();
         connection.setConnectTimeout(10000);
         connection.setReadTimeout(30000);
         connection.setUseCaches(false);
-        connection.setRequestProperty("Cache-Control", "no-cache");
+        connection.setRequestProperty("Cache-Control", "no-cache, no-store, max-age=0");
+        connection.setRequestProperty("Pragma", "no-cache");
         connection.setRequestProperty("User-Agent", "MuseManager/" + currentVersionName());
         int status = connection.getResponseCode();
         if (status < 200 || status >= 300) {
@@ -267,6 +268,12 @@ final class Updater {
             throw new IOException("Server update menjawab HTTP " + status + ".");
         }
         return connection;
+    }
+
+    private static String cacheBusted(String address) {
+        String separator = address.contains("?") ? "&" : "?";
+        return address + separator + "cacheBust=" + System.currentTimeMillis()
+                + "-" + System.nanoTime();
     }
 
     private long currentVersionCode() throws PackageManager.NameNotFoundException {

@@ -33,15 +33,15 @@ Versi 1.4 diaudit dengan skill anti-slop mode AUDIT. Ringkasan temuan dan perbai
 
 ## Pembaruan otomatis
 
-Versi 1.1 ke atas memeriksa `update.json` di repo ini setiap aplikasi dibuka. Bila `versionCode` manifest lebih tinggi, aplikasi menampilkan panel pembaruan. Pengguna tetap memilih sendiri kapan mengunduh dan memasang. Tidak ada pembaruan diam-diam.
+Versi 1.1 ke atas memeriksa `update.json` di repo ini setiap aplikasi dibuka. Sejak v1.5, setiap pemeriksaan dan unduhan memakai query anti-cache unik serta header `Cache-Control: no-cache, no-store, max-age=0` dan `Pragma: no-cache`, sehingga tombol Cek lagi tidak memakai manifest lama dari cache GitHub atau proxy. Bila `versionCode` manifest lebih tinggi, aplikasi menampilkan panel pembaruan. Pengguna tetap memilih sendiri kapan mengunduh dan memasang. Tidak ada pembaruan diam-diam.
 
 APK diterbitkan sebagai berkas teks base64 di folder `releases/` karena jalur publikasi repo ini hanya menerima snapshot UTF-8. Aplikasi mengunduh berkas itu, mendekodenya, memeriksa SHA-256 serta package dan version APK, lalu membuka installer Android. Android tetap meminta konfirmasi instal dan, bila perlu, izin instal dari Muse Manager.
 
 Manifest saat ini:
 
-- `versionCode`: 5
-- `versionName`: 1.4
-- APK base64: `releases/muse-multi-manager-1.4.apk.b64`
+- `versionCode`: 6
+- `versionName`: 1.5
+- APK base64: `releases/muse-multi-manager-1.5.apk.b64`
 - SHA-256 APK hasil decode ada di `update.json`
 
 ## Instal manual

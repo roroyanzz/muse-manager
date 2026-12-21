@@ -18,3 +18,4 @@ Reading this as: aplikasi utilitas pribadi Android untuk memilih akun Muse Joko,
 - Audit anti-slop v1.4 tercatat di `anti-slop/audit-001-2026-12-21.md`. R-35 belum lulus sampai ada click-through di HP fisik atau emulator.
 - Radius mengikuti pilihan pengguna, dengan panel identitas dan grup pengaturan sedikit lebih membulat untuk hierarki.
 - Tipografi sans bawaan Android dipakai untuk keterbacaan dan ukuran berkas kecil.
+- Pemeriksa pembaruan v1.5 memakai alamat anti-cache unik untuk manifest dan unduhan APK. Panel pembaruan tetap hanya tampil saat ada aksi nyata, dan validasi host, SHA-256, ukuran, package, serta versionCode tidak berubah.
