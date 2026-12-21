@@ -19,3 +19,4 @@ Reading this as: aplikasi utilitas pribadi Android untuk memilih akun Muse Joko,
 - Radius mengikuti pilihan pengguna, dengan panel identitas dan grup pengaturan sedikit lebih membulat untuk hierarki.
 - Tipografi sans bawaan Android dipakai untuk keterbacaan dan ukuran berkas kecil.
 - Pemeriksa pembaruan v1.5 memakai alamat anti-cache unik untuk manifest dan unduhan APK. Panel pembaruan tetap hanya tampil saat ada aksi nyata, dan validasi host, SHA-256, ukuran, package, serta versionCode tidak berubah.
+- Aksi Tambah profil v1.6 berada pada bilah bawah tetap di layar akun, di atas area navigasi/gestur, dengan padding konten agar akun terakhir tidak tertutup.

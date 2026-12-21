@@ -1,6 +1,6 @@
 # Muse Manager
 
-Aplikasi Android pribadi untuk membuka beberapa akun Muse dari satu aplikasi. Profil awal: Joko dan Mamat. Profil lain dapat ditambah melalui tombol Tambah profil, maksimal 12 profil.
+Aplikasi Android pribadi untuk membuka beberapa akun Muse dari satu aplikasi. Profil awal: Joko dan Mamat. Profil lain dapat ditambah melalui bilah aksi bawah Tambah profil yang tetap terlihat di layar akun, maksimal 12 profil.
 
 Setiap profil memakai slot proses Android sendiri dan folder data WebView sendiri melalui `WebView.setDataDirectorySuffix`. Metadata nama profil disimpan dalam berkas JSON internal aplikasi. Kata sandi tidak disimpan oleh aplikasi ini. Pengguna masuk melalui halaman resmi `https://muse.ai` di dalam WebView.
 
@@ -39,16 +39,18 @@ APK diterbitkan sebagai berkas teks base64 di folder `releases/` karena jalur pu
 
 Manifest saat ini:
 
-- `versionCode`: 6
-- `versionName`: 1.5
-- APK base64: `releases/muse-multi-manager-1.5.apk.b64`
+- `versionCode`: 7
+- `versionName`: 1.6
+- APK base64: `releases/muse-multi-manager-1.6.apk.b64`
 - SHA-256 APK hasil decode ada di `update.json`
 
-## Instal manual
+## Unduh dan instal di HP
 
-1. Unduh APK dari rilis yang dibagikan pemilik aplikasi, atau decode berkas `.apk.b64` menjadi berkas `.apk`.
-2. Buka berkas APK di HP Android.
-3. Izinkan instal dari sumber ini bila Android meminta.
+Pengguna HP mengunduh berkas **APK** dari lampiran chat atau rilis yang disediakan pemilik aplikasi, lalu membukanya di HP Android. Berkas `releases/*.apk.b64` di repo ini bukan APK yang bisa langsung dipasang; berkas itu hanya format teks untuk pemeriksa pembaruan di dalam aplikasi. Repo ini tidak menerbitkan APK binary sebagai unduhan langsung GitHub.
+
+1. Unduh lampiran `muse-multi-manager.apk` dari chat atau rilis yang disediakan ke HP.
+2. Buka berkas APK tersebut di HP Android.
+3. Izinkan instal dari sumber ini bila Android meminta, lalu konfirmasi instal atau pembaruan.
 4. Buka Muse Manager, pilih Joko atau Mamat, lalu masuk.
 
 APK ditandatangani kunci sideload pribadi, bukan rilis Play Store. Update berikutnya harus memakai kunci tanda tangan yang sama agar Android mengizinkan pemasangan di atas versi lama.

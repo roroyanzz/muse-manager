@@ -62,13 +62,20 @@ public class MainActivity extends Activity {
     }
 
     private View buildScreen() {
+        android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
+        frame.setBackgroundColor(Ui.PAPER);
+
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         scroll.setBackgroundColor(Ui.PAPER);
+        frame.addView(scroll, new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(Ui.space(this, 20), Ui.space(this, 24), Ui.space(this, 20), Ui.space(this, 28));
+        // Padding bawah memberi ruang untuk bilah aksi tetap, jadi akun
+        // terakhir tidak tertutup tombol Tambah profil.
+        root.setPadding(Ui.space(this, 20), Ui.space(this, 24), Ui.space(this, 20), Ui.dp(this, 112));
         scroll.addView(root, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -141,13 +148,46 @@ public class MainActivity extends Activity {
         list.setOrientation(LinearLayout.VERTICAL);
         root.addView(list);
 
+        // Bilah aksi bawah tetap terlihat di daftar maupun grid akun.
+        LinearLayout bottomBar = new LinearLayout(this);
+        bottomBar.setOrientation(LinearLayout.VERTICAL);
+        bottomBar.setBackgroundColor(Ui.PAPER);
+        bottomBar.setElevation(Ui.dp(this, 8));
+        View divider = new View(this);
+        divider.setBackgroundColor(Ui.LINE);
+        bottomBar.addView(divider, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Ui.dp(this, 1))));
+
+        LinearLayout bottomContent = new LinearLayout(this);
+        bottomContent.setOrientation(LinearLayout.VERTICAL);
+        bottomContent.setPadding(Ui.space(this, 20), Ui.dp(this, 12),
+                Ui.space(this, 20), Ui.dp(this, 12));
         addButton = Ui.button(this, "Tambah profil", true);
-        LinearLayout.LayoutParams addParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        addParams.topMargin = Ui.dp(this, 18);
-        root.addView(addButton, addParams);
+        addButton.setMinimumHeight(Ui.dp(this, 52));
+        addButton.setContentDescription("Tambah profil akun Muse");
+        bottomContent.addView(addButton, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        bottomBar.addView(bottomContent, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         addButton.setOnClickListener(v -> showNameDialog(null));
-        return scroll;
+
+        android.widget.FrameLayout.LayoutParams bottomParams =
+                new android.widget.FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        bottomParams.gravity = Gravity.BOTTOM;
+        frame.addView(bottomBar, bottomParams);
+
+        // Jaga bilah tetap di atas navigation bar dan area gestur, sambil
+        // menambah padding konten sebesar inset yang sama.
+        frame.setOnApplyWindowInsetsListener((view, insets) -> {
+            int bottomInset = insets.getSystemWindowInsetBottom();
+            bottomContent.setPadding(Ui.space(this, 20), Ui.dp(this, 12),
+                    Ui.space(this, 20), Ui.dp(this, 12) + bottomInset);
+            root.setPadding(Ui.space(this, 20), Ui.space(this, 24),
+                    Ui.space(this, 20), Ui.dp(this, 112) + bottomInset);
+            return insets;
+        });
+        return frame;
     }
 
 
