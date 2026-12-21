@@ -1,0 +1,13 @@
+# Muse Manager design read
+
+Reading this as: aplikasi utilitas pribadi Android untuk roroyanz memilih akun Muse Joko, Mamat, dan akun tambahan, dengan bahasa visual alat teman sendiri, dial ENERGY 2 / RHYTHM 1 / MOTION 1.
+
+- Warna kertas hangat dan tinta hitam dipilih supaya terasa personal, bukan dashboard SaaS.
+- Oranye bakar dipakai hanya untuk aksi tambah profil dan status muat, supaya aksen punya tugas jelas.
+- Motif kucing hitam sederhana merujuk avatar Joko pilihan user, bukan logo resmi Muse.
+- Daftar profil memakai baris besar, bukan grid kartu, karena tugas utama layar adalah memilih satu akun dengan cepat.
+- Radius kecil dan bervariasi: baris 8dp, tombol 6dp, penanda inisial 4dp.
+- Tipografi sans bawaan Android dipakai untuk keterbacaan dan ukuran file kecil.
+- Gerak hanya progress muat WebView dan progress unduhan update. Tidak ada animasi dekoratif.
+- Panel update memakai permukaan kertas yang sama dengan baris profil, bukan kartu promosi. Teksnya menyebut versi, ukuran, hash yang cocok, dan langkah Android berikutnya supaya keputusan instal jelas.
+- Error cek update tidak menutup daftar profil. Panel hanya memberi pesan jujur dan tombol Coba lagi.

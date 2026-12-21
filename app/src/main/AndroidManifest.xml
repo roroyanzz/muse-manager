@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="id.roroyanz.musemanager" android:versionCode="2" android:versionName="1.1">
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <application android:label="Muse Manager" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@style/AppTheme" android:supportsRtl="true">
+        <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden" android:theme="@style/AppTheme">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".Slot0Activity" android:exported="false" android:process=":slot0" android:taskAffinity="id.roroyanz.musemanager.slot0" android:launchMode="singleTop" android:configChanges="orientation|screenSize|keyboardHidden" android:theme="@style/AppTheme" />
+        <activity android:name=".Slot1Activity" android:exported="false" android:process=":slot1" android:taskAffinity="id.roroyanz.musemanager.slot1" android:launchMode="singleTop" android:configChanges="orientation|screenSize|keyboardHidden" android:theme="@style/AppTheme" />
+        <activity android:name=".Slot2Activity" android:exported="false" android:process=":slot2" android:taskAffinity="id.roroyanz.musemanager.slot2" android:launchMode="singleTop" android:configChanges="orientation|screenSize|keyboardHidden" android:theme="@style/AppTheme" />
+        <activity android:name=".Slot3Activity" android:exported="false" android:process=":slot3" android:taskAffinity="id.roroyanz.musemanager.slot3" android:launchMode="singleTop" android:configChanges="orientation|screenSize|keyboardHidden" android:theme="@style/AppTheme" />
+        <activity android:name=".Slot4Activity" android:exported="false" android:process=":slot4" android:taskAffinity="id.roroyanz.musemanager.slot4" android:launchMode="singleTop" android:configChanges="orientation|screenSize|keyboardHidden" android:theme="@style/AppTheme" />
+        <activity android:name=".Slot5Activity" android:exported="false" android:process=":slot5" android:taskAffinity="id.roroyanz.musemanager.slot5" android:launchMode="singleTop" android:configChanges="orientation|screenSize|keyboardHidden" android:theme="@style/AppTheme" />
+        <activity android:name=".Slot6Activity" android:exported="false" android:process=":slot6" android:taskAffinity="id.roroyanz.musemanager.slot6" android:launchMode="singleTop" android:configChanges="orientation|screenSize|keyboardHidden" android:theme="@style/AppTheme" />
+        <activity android:name=".Slot7Activity" android:exported="false" android:process=":slot7" android:taskAffinity="id.roroyanz.musemanager.slot7" android:launchMode="singleTop" android:configChanges="orientation|screenSize|keyboardHidden" android:theme="@style/AppTheme" />
+        <activity android:name=".Slot8Activity" android:exported="false" android:process=":slot8" android:taskAffinity="id.roroyanz.musemanager.slot8" android:launchMode="singleTop" android:configChanges="orientation|screenSize|keyboardHidden" android:theme="@style/AppTheme" />
+        <activity android:name=".Slot9Activity" android:exported="false" android:process=":slot9" android:taskAffinity="id.roroyanz.musemanager.slot9" android:launchMode="singleTop" android:configChanges="orientation|screenSize|keyboardHidden" android:theme="@style/AppTheme" />
+        <activity android:name=".Slot10Activity" android:exported="false" android:process=":slot10" android:taskAffinity="id.roroyanz.musemanager.slot10" android:launchMode="singleTop" android:configChanges="orientation|screenSize|keyboardHidden" android:theme="@style/AppTheme" />
+        <activity android:name=".Slot11Activity" android:exported="false" android:process=":slot11" android:taskAffinity="id.roroyanz.musemanager.slot11" android:launchMode="singleTop" android:configChanges="orientation|screenSize|keyboardHidden" android:theme="@style/AppTheme" />
+            <provider android:name=".UpdateFileProvider" android:authorities="id.roroyanz.musemanager.updatefiles" android:exported="false" android:grantUriPermissions="true" />
+    </application>
+</manifest>
