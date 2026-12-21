@@ -134,7 +134,8 @@ abstract class SlotActivity extends Activity {
         bar.setPadding(Ui.dp(this, 8), Ui.dp(this, 6), Ui.dp(this, 8), Ui.dp(this, 6));
         bar.setBackgroundColor(Ui.SURFACE);
 
-        Button profiles = Ui.iconButton(this, "←", "Kembali ke daftar profil");
+        android.widget.ImageButton profiles = Ui.iconButton(this, R.drawable.ic_back,
+                "Kembali ke daftar profil", Ui.INK);
         profiles.setOnClickListener(v -> finish());
         bar.addView(profiles, new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
 
@@ -158,16 +159,16 @@ abstract class SlotActivity extends Activity {
         refreshAvatarStatus();
         bar.addView(titles, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
-        Button avatarButton = Ui.button(this, "Foto", false);
-        avatarButton.setContentDescription("Atur foto profil akun ini");
-        avatarButton.setPadding(Ui.dp(this, 12), 0, Ui.dp(this, 12), 0);
+        android.widget.ImageButton avatarButton = Ui.iconButton(this, R.drawable.ic_photo,
+                "Atur foto profil akun ini", Ui.INK);
         avatarButton.setOnClickListener(v -> showAvatarDialog());
         LinearLayout.LayoutParams avatarButtonParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 48));
+                Ui.dp(this, 48), Ui.dp(this, 48));
         avatarButtonParams.rightMargin = Ui.dp(this, 8);
         bar.addView(avatarButton, avatarButtonParams);
 
-        Button reload = Ui.iconButton(this, "↻", "Muat ulang halaman Muse");
+        android.widget.ImageButton reload = Ui.iconButton(this, R.drawable.ic_reload,
+                "Muat ulang halaman Muse", Ui.INK);
         reload.setOnClickListener(v -> {
             errorBox.setVisibility(View.GONE);
             webView.reload();
@@ -175,9 +176,9 @@ abstract class SlotActivity extends Activity {
         bar.addView(reload, new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
         root.addView(bar);
         View divider = new View(this);
-        divider.setBackgroundColor(Ui.ACCENT_LINE);
+        divider.setBackgroundColor(Ui.LINE);
         root.addView(divider, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 2)));
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 1)));
 
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setMax(100);
@@ -188,7 +189,7 @@ abstract class SlotActivity extends Activity {
         frame.addView(webView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        loadingText = Ui.text(this, "Memuat Muse...", 14, Ui.MUTED, false);
+        loadingText = Ui.text(this, "Memuat halaman Muse", 14, Ui.INK, false);
         loadingText.setGravity(Gravity.CENTER);
         loadingText.setBackground(Ui.box(this, Ui.SURFACE, Ui.LINE, Ui.RADIUS_BUTTON));
         loadingText.setPadding(Ui.dp(this, 16), Ui.dp(this, 10), Ui.dp(this, 16), Ui.dp(this, 10));
@@ -219,7 +220,7 @@ abstract class SlotActivity extends Activity {
             else webView.reload();
         });
         errorBox.addView(retry, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 52)));
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         frame.addView(errorBox, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
@@ -237,7 +238,7 @@ abstract class SlotActivity extends Activity {
     private void refreshAvatarStatus() {
         if (avatarStatus == null) return;
         avatarStatus.setText(AvatarStore.exists(this, slot)
-                ? "Foto profil tersinkron" : "Belum disinkronkan");
+                ? "Foto profil terpasang" : "Foto profil belum terpasang");
     }
 
     private void showAvatarDialog() {

@@ -8,9 +8,13 @@ Reading this as: aplikasi utilitas pribadi Android untuk memilih akun Muse Joko,
 - Motif kucing hitam sederhana merujuk avatar Joko pilihan pengguna, bukan logo resmi Muse.
 - Baris akun memakai foto profil, nama satu baris, status singkat, penanda buka, dan ikon menu 48dp. Grid dua kolom tetap pilihan pengguna.
 - Header halaman Muse ringkas: tombol kembali ikon, foto profil, nama dan status satu baris, tombol Foto, dan ikon muat ulang. Semua target sentuh minimal 48dp.
-- Pengaturan dikelompokkan dalam panel per bagian supaya pilihan mudah dipindai di layar sempit dan teks besar.
-- Dialog aksi menampilkan penjelasan singkat dan tombol penuh yang dapat digulir. Tidak ada aksi yang tersembunyi di bawah penjelasan.
-- Foto profil adalah gambar akun Muse hasil sinkronisasi atas aksi pengguna, atau pilihan galeri pengguna. Bila belum ada foto, inisial nama tampil sebagai penanda jujur.
-- Gerak hanya transisi masuk halus pada panel, grup pengaturan, dan baris akun. Pengaturan Kurangi gerak mematikannya.
+- Pengaturan dikelompokkan per bagian dengan baris pilihan datar dan garis pemisah, bukan kotak di dalam kotak, supaya mudah dipindai di layar sempit dan teks besar.
+- Dialog aksi menampilkan penjelasan singkat dan tombol penuh yang dapat digulir. Tidak ada aksi yang tersembunyi di bawah penjelasan. Tombol dialog mengikuti aksen dan mode pilihan pengguna.
+- Foto profil adalah gambar akun Muse hasil sinkronisasi atas aksi pengguna, atau pilihan galeri pengguna. Bila belum ada foto, inisial nama tampil di atas hijau tinta gelap dengan kontras AA di mode terang dan gelap.
+- Panel pembaruan hanya tampil saat ada aksi nyata: pembaruan tersedia, unduhan berjalan, siap dipasang, atau pemeriksaan gagal dengan tombol coba lagi.
+- Ikon pengaturan, kembali, muat ulang, menu profil, dan foto profil adalah vektor sendiri dengan nama aksesibel, bukan glyph teks.
+- Tombol dan baris yang dapat diketuk punya state tekan, fokus, dan nonaktif yang terlihat. Label tombol boleh dua baris agar tidak terpotong pada teks besar.
+- Gerak dibatasi pada panel identitas dan panel pembaruan saat muncul, tanpa animasi bertahap pada baris akun atau grup pengaturan. Pengaturan Kurangi gerak mematikannya.
+- Audit anti-slop v1.4 tercatat di `anti-slop/audit-001-2026-12-21.md`. R-35 belum lulus sampai ada click-through di HP fisik atau emulator.
 - Radius mengikuti pilihan pengguna, dengan panel identitas dan grup pengaturan sedikit lebih membulat untuk hierarki.
 - Tipografi sans bawaan Android dipakai untuk keterbacaan dan ukuran berkas kecil.

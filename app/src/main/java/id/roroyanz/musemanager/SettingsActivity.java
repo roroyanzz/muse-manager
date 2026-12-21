@@ -8,6 +8,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.ScrollView;
@@ -43,7 +44,8 @@ public class SettingsActivity extends Activity {
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        Button back = Ui.iconButton(this, "←", "Kembali ke daftar akun");
+        ImageButton back = Ui.iconButton(this, R.drawable.ic_back,
+                "Kembali ke daftar akun", Ui.INK);
         back.setOnClickListener(v -> finish());
         header.addView(back, new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
         LinearLayout titles = new LinearLayout(this);
@@ -53,6 +55,7 @@ public class SettingsActivity extends Activity {
         titles.addView(Ui.singleLine(Ui.text(this, "Tampilan tersimpan otomatis", 14, Ui.MUTED, false)));
         header.addView(titles, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         root.addView(header);
+        Ui.animateIn(header);
 
         addSection(root, "Mode tampilan", "Ikuti sistem memakai mode terang atau gelap dari HP.");
         addChoice(root, "Ikuti sistem", ThemeSettings.MODE_SYSTEM.equals(ThemeSettings.mode(this)),
@@ -136,9 +139,7 @@ public class SettingsActivity extends Activity {
         LinearLayout sample = new LinearLayout(this);
         sample.setOrientation(LinearLayout.HORIZONTAL);
         sample.setGravity(Gravity.CENTER_VERTICAL);
-        sample.setBackground(Ui.box(this, Ui.PAPER, Ui.ROW_FLAT ? Color.TRANSPARENT : Ui.LINE,
-                Ui.RADIUS_ROW));
-        sample.setPadding(Ui.space(this, 14), Ui.space(this, 12), Ui.space(this, 14), Ui.space(this, 12));
+        sample.setPadding(0, Ui.space(this, 6), 0, Ui.space(this, 6));
         sample.addView(Ui.avatarView(this, "Joko", 0, Ui.AVATAR_DP));
         LinearLayout sampleLabels = new LinearLayout(this);
         sampleLabels.setOrientation(LinearLayout.VERTICAL);
@@ -154,10 +155,10 @@ public class SettingsActivity extends Activity {
         TextView previewTitle = Ui.text(this, "Contoh tombol utama", 15, Ui.INK, true);
         previewTitle.setPadding(0, Ui.space(this, 18), 0, Ui.space(this, 10));
         currentGroup.addView(previewTitle);
-        Button preview = Ui.button(this, "Tambah profil", true);
+        Button preview = Ui.button(this, "Kembali ke daftar akun", true);
         preview.setOnClickListener(v -> finish());
         currentGroup.addView(preview, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 52)));
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         return scroll;
     }
 
@@ -165,7 +166,7 @@ public class SettingsActivity extends Activity {
         currentGroup = new LinearLayout(this);
         currentGroup.setOrientation(LinearLayout.VERTICAL);
         currentGroup.setBackground(Ui.box(this, Ui.SURFACE, Ui.LINE, Math.max(Ui.RADIUS_ROW, 12)));
-        currentGroup.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 8));
+        currentGroup.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14));
         LinearLayout.LayoutParams groupParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         groupParams.topMargin = Ui.space(this, 14);
@@ -176,66 +177,80 @@ public class SettingsActivity extends Activity {
         detail.setPadding(0, Ui.dp(this, 3), 0, Ui.space(this, 10));
         currentGroup.addView(detail);
         root.addView(currentGroup);
-        Ui.animateIn(currentGroup, root.getChildCount());
     }
 
+    /**
+     * Pilihan tampil sebagai baris datar di dalam panel grup, dipisah garis
+     * tipis. Satu lapis wadah saja, bukan kotak di dalam kotak. Pilihan
+     * aktif ditandai radio berwarna aksen dan teks tebal.
+     */
     private void addChoice(LinearLayout root, String label, boolean selected, Runnable action) {
-        LinearLayout row = choiceRow(selected);
-        RadioButton radio = new RadioButton(this);
-        radio.setChecked(selected);
-        radio.setContentDescription(label + (selected ? ", dipilih" : ""));
-        radio.setOnClickListener(v -> action.run());
-        row.addView(radio, new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
-        TextView text = Ui.text(this, label, 16, Ui.INK, selected);
-        text.setMaxLines(2);
-        text.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        row.addView(text, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        if (selected) {
-            TextView chosen = Ui.singleLine(Ui.text(this, "Dipilih", 12, Ui.MUTED, true));
-            chosen.setPadding(Ui.dp(this, 8), 0, 0, 0);
-            row.addView(chosen);
-        }
-        row.setOnClickListener(v -> action.run());
-        currentGroup.addView(row);
+        LinearLayout row = choiceRow(label, selected, action);
+        row.addView(choiceRadio(selected),
+                new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
+        row.addView(choiceText(label, selected), new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        addChoiceRow(row);
     }
 
     private void addAccentChoice(LinearLayout root, String label, int color,
                                  boolean selected, Runnable action) {
-        LinearLayout row = choiceRow(selected);
+        LinearLayout row = choiceRow(label, selected, action);
         View swatch = new View(this);
-        swatch.setBackground(Ui.box(this, color, Color.TRANSPARENT, 4));
-        swatch.setContentDescription("Contoh warna " + label);
-        LinearLayout.LayoutParams swatchParams = new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48));
-        swatchParams.rightMargin = Ui.dp(this, 12);
+        swatch.setBackground(Ui.box(this, color, Color.TRANSPARENT, 14));
+        swatch.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams swatchParams =
+                new LinearLayout.LayoutParams(Ui.dp(this, 28), Ui.dp(this, 28));
+        swatchParams.leftMargin = Ui.dp(this, 10);
+        swatchParams.rightMargin = Ui.dp(this, 14);
         row.addView(swatch, swatchParams);
+        row.addView(choiceText(label, selected), new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        row.addView(choiceRadio(selected),
+                new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
+        addChoiceRow(row);
+    }
+
+    private RadioButton choiceRadio(boolean selected) {
+        RadioButton radio = new RadioButton(this);
+        radio.setChecked(selected);
+        radio.setClickable(false);
+        radio.setFocusable(false);
+        radio.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        radio.setButtonTintList(android.content.res.ColorStateList.valueOf(Ui.ACCENT_LINE));
+        return radio;
+    }
+
+    private TextView choiceText(String label, boolean selected) {
         TextView text = Ui.text(this, label, 16, Ui.INK, selected);
         text.setMaxLines(2);
         text.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        row.addView(text, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        RadioButton radio = new RadioButton(this);
-        radio.setChecked(selected);
-        radio.setContentDescription(label + (selected ? ", dipilih" : ""));
-        radio.setOnClickListener(v -> action.run());
-        row.addView(radio, new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
-        row.setOnClickListener(v -> action.run());
-        currentGroup.addView(row);
+        text.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return text;
     }
 
-    private LinearLayout choiceRow(boolean selected) {
+    private LinearLayout choiceRow(String label, boolean selected, Runnable action) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setBackground(Ui.ROW_FLAT && !selected
-                ? Ui.box(this, Ui.PAPER, Color.TRANSPARENT, Ui.RADIUS_ROW)
-                : Ui.box(this, Ui.PAPER, selected ? Ui.ACCENT_LINE : Ui.LINE, Ui.RADIUS_ROW));
-        row.setPadding(Ui.space(this, 12), Ui.space(this, 8), Ui.space(this, 12), Ui.space(this, 8));
-        row.setMinimumHeight(Ui.dp(this, 64));
+        row.setBackground(Ui.stateBox(this, Color.TRANSPARENT, Color.TRANSPARENT,
+                Ui.RADIUS_ROW, Ui.blend(Ui.SURFACE, Ui.INK, 0.07f), Ui.ACCENT_LINE));
+        row.setPadding(Ui.space(this, 4), Ui.space(this, 4), Ui.space(this, 4), Ui.space(this, 4));
+        row.setMinimumHeight(Ui.dp(this, 56));
         row.setClickable(true);
         row.setFocusable(true);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.bottomMargin = Ui.space(this, 8);
-        row.setLayoutParams(params);
+        row.setContentDescription(label + (selected ? ", dipilih" : ""));
+        row.setOnClickListener(v -> action.run());
         return row;
+    }
+
+    private void addChoiceRow(LinearLayout row) {
+        currentGroup.addView(row, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        View divider = new View(this);
+        divider.setBackgroundColor(Ui.LINE);
+        divider.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        currentGroup.addView(divider, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 1)));
     }
 }

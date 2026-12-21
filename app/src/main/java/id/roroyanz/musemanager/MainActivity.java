@@ -34,6 +34,7 @@ public class MainActivity extends Activity {
     private LinearLayout list;
     private View empty;
     private TextView accountsTitle;
+    private android.widget.Button addButton;
     private String pendingDeleteId;
     private Updater updater;
     private LinearLayout updatePanel;
@@ -86,7 +87,7 @@ public class MainActivity extends Activity {
         header.setGravity(Gravity.CENTER_VERTICAL);
         ImageView cat = new ImageView(this);
         cat.setImageResource(R.drawable.cat_mark);
-        cat.setContentDescription("Kucing hitam");
+        cat.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         cat.setBackground(Ui.box(this, Ui.HERO_TEXT, android.graphics.Color.TRANSPARENT, 12));
         cat.setPadding(Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6));
         header.addView(cat, new LinearLayout.LayoutParams(Ui.dp(this, 52), Ui.dp(this, 52)));
@@ -95,22 +96,23 @@ public class MainActivity extends Activity {
         titleBox.setOrientation(LinearLayout.VERTICAL);
         titleBox.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 8), 0);
         titleBox.addView(Ui.singleLine(Ui.text(this, "Muse Manager", 24, Ui.HERO_TEXT, true)));
-        titleBox.addView(Ui.singleLine(Ui.text(this, "Semua akun, satu tempat", 14, Ui.HERO_MUTED, false)));
+        titleBox.addView(Ui.singleLine(Ui.text(this, "Pilih akun Muse yang akan dibuka", 14, Ui.HERO_MUTED, false)));
         header.addView(titleBox, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        android.widget.Button settings = Ui.iconButton(this, "⚙", "Buka pengaturan tampilan");
-        settings.setTextColor(Ui.HERO_TEXT);
-        settings.setBackground(Ui.box(this, Ui.HERO, Ui.HERO_MUTED, Ui.RADIUS_BUTTON));
+        android.widget.ImageButton settings = Ui.iconButton(this, R.drawable.ic_settings,
+                "Buka pengaturan tampilan", Ui.HERO_TEXT);
+        settings.setBackground(Ui.stateBox(this, Ui.HERO, Ui.HERO_MUTED, Ui.RADIUS_BUTTON,
+                Ui.blend(Ui.HERO, Ui.HERO_TEXT, 0.18f), Ui.HERO_TEXT));
         settings.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         header.addView(settings, new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
         hero.addView(header);
 
         TextView note = Ui.text(this,
-                "Pilih akun untuk dibuka. Masuk tetap melalui halaman resmi Muse, tanpa menyimpan kata sandi.",
+                "Masuk tetap melalui halaman resmi Muse. Aplikasi ini tidak menyimpan kata sandi.",
                 13, Ui.HERO_MUTED, false);
         note.setPadding(0, Ui.dp(this, 14), 0, 0);
         hero.addView(note);
         root.addView(hero);
-        Ui.animateIn(hero, 0);
+        Ui.animateIn(hero);
         root.addView(buildUpdatePanel());
 
         accountsTitle = Ui.text(this,
@@ -124,7 +126,7 @@ public class MainActivity extends Activity {
         emptyBox.setPadding(Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16));
         emptyBox.addView(Ui.text(this, "Belum ada akun", 16, Ui.INK, true));
         TextView emptyDetail = Ui.text(this,
-                "Tambahkan akun, lalu masuk melalui halaman resmi Muse.",
+                "Ketuk Tambah profil, beri nama akun, lalu masuk melalui halaman resmi Muse.",
                 14, Ui.MUTED, false);
         emptyDetail.setPadding(0, Ui.dp(this, 4), 0, 0);
         emptyBox.addView(emptyDetail);
@@ -139,17 +141,12 @@ public class MainActivity extends Activity {
         list.setOrientation(LinearLayout.VERTICAL);
         root.addView(list);
 
-        android.widget.Button add = Ui.button(this, "Tambah profil", true);
+        addButton = Ui.button(this, "Tambah profil", true);
         LinearLayout.LayoutParams addParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 52));
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         addParams.topMargin = Ui.dp(this, 18);
-        root.addView(add, addParams);
-        add.setOnClickListener(v -> showNameDialog(null));
-
-        TextView limit = Ui.text(this, "Maksimal 12 profil dalam satu aplikasi.", 13, Ui.MUTED, false);
-        limit.setGravity(Gravity.CENTER);
-        limit.setPadding(0, Ui.dp(this, 10), 0, 0);
-        root.addView(limit);
+        root.addView(addButton, addParams);
+        addButton.setOnClickListener(v -> showNameDialog(null));
         return scroll;
     }
 
@@ -163,8 +160,11 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         panelParams.bottomMargin = Ui.dp(this, 18);
         updatePanel.setLayoutParams(panelParams);
+        // Panel hanya tampil saat ada aksi nyata untuk pengguna. Pemeriksaan
+        // awal dan keadaan sudah terbaru tidak mengambil titik fokus akun.
+        updatePanel.setVisibility(View.GONE);
 
-        updateTitle = Ui.text(this, "Update aplikasi", 17, Ui.INK, true);
+        updateTitle = Ui.text(this, "Pembaruan aplikasi", 17, Ui.INK, true);
         updatePanel.addView(updateTitle);
         updateMessage = Ui.text(this, "Mengecek versi terbaru.", 14, Ui.MUTED, false);
         updateMessage.setPadding(0, Ui.dp(this, 5), 0, 0);
@@ -190,21 +190,30 @@ public class MainActivity extends Activity {
         updateSecondary = Ui.button(this, "Nanti", false);
         updateSecondary.setVisibility(View.GONE);
         actions.addView(updateSecondary, new LinearLayout.LayoutParams(
-                0, Ui.dp(this, 48), 1));
-        updatePrimary = Ui.button(this, "Cek lagi", true);
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        updatePrimary = Ui.button(this, "Coba lagi", true);
         updatePrimary.setVisibility(View.GONE);
         LinearLayout.LayoutParams primaryParams = new LinearLayout.LayoutParams(
-                0, Ui.dp(this, 48), 1);
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
         primaryParams.leftMargin = Ui.dp(this, 10);
         actions.addView(updatePrimary, primaryParams);
         return updatePanel;
     }
 
+    private void showUpdatePanel() {
+        if (updatePanel.getVisibility() != View.VISIBLE) {
+            updatePanel.setVisibility(View.VISIBLE);
+            Ui.animateIn(updatePanel);
+        }
+    }
+
     private final Updater.Listener updateListener = new Updater.Listener() {
         @Override public void onChecking() {
-            updatePanel.setVisibility(View.VISIBLE);
-            updateTitle.setText("Update aplikasi");
-            updateMessage.setText("Mengecek versi terbaru. Profil tetap bisa dibuka.");
+            // Pemeriksaan awal berjalan diam di latar. Panel hanya berubah
+            // bila sudah tampil karena pengguna menekan Coba lagi.
+            if (updatePanel.getVisibility() != View.VISIBLE) return;
+            updateTitle.setText("Memeriksa pembaruan");
+            updateMessage.setText("Memeriksa versi terbaru. Profil tetap bisa dibuka.");
             updateProgress.setVisibility(View.VISIBLE);
             updateProgress.setIndeterminate(true);
             updatePrimary.setVisibility(View.GONE);
@@ -213,24 +222,20 @@ public class MainActivity extends Activity {
 
         @Override public void onNoUpdate(String versionName) {
             updateProgress.setVisibility(View.GONE);
-            updateTitle.setText("Sudah versi terbaru");
-            updateMessage.setText("Muse Manager " + versionName + " yang terpasang sudah paling baru.");
-            updatePrimary.setText("Cek lagi");
-            updatePrimary.setVisibility(View.VISIBLE);
-            updatePrimary.setOnClickListener(v -> updater.check());
-            updateSecondary.setVisibility(View.GONE);
+            updatePanel.setVisibility(View.GONE);
         }
 
         @Override public void onUpdateAvailable(Updater.UpdateInfo info) {
             pendingUpdate = info;
             downloadedUpdate = null;
             updateProgress.setVisibility(View.GONE);
-            updateTitle.setText("Update " + info.versionName + " tersedia");
+            showUpdatePanel();
+            updateTitle.setText("Pembaruan " + info.versionName + " tersedia");
             String size = info.apkSizeBytes > 0
                     ? " Ukuran APK " + formatBytes(info.apkSizeBytes) + "." : "";
             String notes = info.notes.isEmpty() ? "" : " " + info.notes;
             updateMessage.setText("Unduh dulu, lalu Android akan meminta izin instal." + size + notes);
-            updatePrimary.setText("Unduh update");
+            updatePrimary.setText("Unduh pembaruan");
             updatePrimary.setVisibility(View.VISIBLE);
             updatePrimary.setOnClickListener(v -> updater.download(info));
             updateSecondary.setText("Nanti");
@@ -240,7 +245,8 @@ public class MainActivity extends Activity {
 
         @Override public void onCheckError(String message) {
             updateProgress.setVisibility(View.GONE);
-            updateTitle.setText("Cek update gagal");
+            showUpdatePanel();
+            updateTitle.setText("Pemeriksaan pembaruan gagal");
             updateMessage.setText(message + " Profil tetap bisa dibuka.");
             updatePrimary.setText("Coba lagi");
             updatePrimary.setVisibility(View.VISIBLE);
@@ -249,8 +255,9 @@ public class MainActivity extends Activity {
         }
 
         @Override public void onDownloadProgress(int percent) {
-            updateTitle.setText("Mengunduh update");
-            updateMessage.setText("Mengunduh dan menyiapkan file. " + percent + "%");
+            showUpdatePanel();
+            updateTitle.setText("Mengunduh pembaruan");
+            updateMessage.setText("Mengunduh dan menyiapkan berkas. " + percent + "%");
             updateProgress.setVisibility(View.VISIBLE);
             updateProgress.setIndeterminate(false);
             updateProgress.setProgress(percent);
@@ -262,11 +269,12 @@ public class MainActivity extends Activity {
             pendingUpdate = info;
             downloadedUpdate = apk;
             updateProgress.setVisibility(View.GONE);
-            updateTitle.setText("Update siap dipasang");
+            showUpdatePanel();
+            updateTitle.setText("Pembaruan siap dipasang");
             updateMessage.setText(updater.canInstall()
-                    ? "SHA-256 cocok. Ketuk Pasang update, lalu konfirmasi di installer Android."
+                    ? "SHA-256 cocok. Ketuk Pasang pembaruan, lalu konfirmasi di installer Android."
                     : "SHA-256 cocok. Android perlu izin instal dari Muse Manager dulu.");
-            updatePrimary.setText(updater.canInstall() ? "Pasang update" : "Izinkan instal");
+            updatePrimary.setText(updater.canInstall() ? "Pasang pembaruan" : "Izinkan instal");
             updatePrimary.setVisibility(View.VISIBLE);
             updatePrimary.setOnClickListener(v -> updater.openInstaller(apk));
             updateSecondary.setText("Nanti");
@@ -276,7 +284,8 @@ public class MainActivity extends Activity {
 
         @Override public void onDownloadError(Updater.UpdateInfo info, String message) {
             updateProgress.setVisibility(View.GONE);
-            updateTitle.setText("Unduhan update gagal");
+            showUpdatePanel();
+            updateTitle.setText("Unduhan pembaruan gagal");
             updateMessage.setText(message + " Profil tetap bisa dibuka.");
             updatePrimary.setText("Unduh lagi");
             updatePrimary.setVisibility(View.VISIBLE);
@@ -324,6 +333,11 @@ public class MainActivity extends Activity {
         if (accountsTitle != null) {
             accountsTitle.setText("Akun · " + profiles.size() + " dari 12");
         }
+        if (addButton != null) {
+            boolean full = profiles.size() >= 12;
+            addButton.setEnabled(!full);
+            addButton.setText(full ? "Batas 12 profil tercapai" : "Tambah profil");
+        }
         list.removeAllViews();
         empty.setVisibility(profiles.isEmpty() ? View.VISIBLE : View.GONE);
         if (Ui.PROFILE_GRID) {
@@ -350,15 +364,11 @@ public class MainActivity extends Activity {
                     row.addView(spacer, spacerParams);
                 }
                 list.addView(row);
-                Ui.animateIn(row, i / 2);
             }
             return;
         }
-        int index = 0;
         for (ProfileStore.Profile profile : profiles) {
-            View row = profileRow(profile);
-            list.addView(row);
-            Ui.animateIn(row, index++);
+            list.addView(profileRow(profile));
         }
     }
 
@@ -381,16 +391,16 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         if (Ui.SHOW_STATUS) {
             TextView status = Ui.singleLine(Ui.text(this, AvatarStore.exists(this, profile.slot)
-                    ? "Foto tersinkron" : "Sesi terpisah", 12, Ui.MUTED, false));
+                    ? "Foto profil terpasang" : "Sesi terpisah", 12, Ui.MUTED, false));
             status.setGravity(Gravity.CENTER);
             cell.addView(status, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
-        android.widget.Button manage = Ui.button(this, "Atur", false);
+        android.widget.Button manage = Ui.button(this, "Atur profil", false);
         manage.setContentDescription("Atur profil " + profile.name);
         manage.setOnClickListener(v -> showManageDialog(profile));
         LinearLayout.LayoutParams manageParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 48));
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         manageParams.topMargin = Ui.dp(this, 12);
         cell.addView(manage, manageParams);
         return cell;
@@ -420,26 +430,19 @@ public class MainActivity extends Activity {
         labels.addView(Ui.singleLine(Ui.text(this, profile.name, 18, Ui.INK, true)));
         if (Ui.SHOW_STATUS) {
             labels.addView(Ui.singleLine(Ui.text(this, AvatarStore.exists(this, profile.slot)
-                    ? "Foto profil tersinkron · Sesi terpisah"
+                    ? "Foto profil terpasang · Sesi terpisah"
                     : "Sesi terpisah", 13, Ui.MUTED, false)));
         }
         row.addView(labels, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
-        TextView chevron = Ui.text(this, "›", 24, Ui.MUTED, false);
-        chevron.setGravity(Gravity.CENTER);
-        row.addView(chevron, new LinearLayout.LayoutParams(Ui.dp(this, 24), Ui.dp(this, 48)));
-        android.widget.Button manage = Ui.iconButton(this, "⋯", "Atur profil " + profile.name);
+        android.widget.ImageButton manage = Ui.iconButton(this, R.drawable.ic_more,
+                "Atur profil " + profile.name, Ui.MUTED);
         LinearLayout.LayoutParams manageParams = new LinearLayout.LayoutParams(
                 Ui.dp(this, 48), Ui.dp(this, 48));
         manageParams.leftMargin = Ui.dp(this, 4);
         manage.setOnClickListener(v -> showManageDialog(profile));
         row.addView(manage, manageParams);
         return row;
-    }
-
-    private String initialOf(String name) {
-        String trimmed = name.trim();
-        return trimmed.isEmpty() ? "?" : trimmed.substring(0, 1).toUpperCase();
     }
 
     private void openProfile(ProfileStore.Profile profile) {
@@ -451,44 +454,73 @@ public class MainActivity extends Activity {
     }
 
     private void showNameDialog(ProfileStore.Profile existing) {
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(Ui.dp(this, 20), Ui.dp(this, 8), Ui.dp(this, 20), Ui.dp(this, 8));
+        TextView detail = Ui.text(this, existing == null
+                ? "Beri nama profil. Akun dapat dimasuki nanti melalui halaman Muse."
+                : "Nama baru hanya mengubah label profil.", 15, Ui.MUTED, false);
+        content.addView(detail);
+        TextView label = Ui.text(this, "Nama profil", 14, Ui.INK, true);
+        label.setPadding(0, Ui.dp(this, 16), 0, Ui.dp(this, 6));
+        content.addView(label);
+
         EditText input = new EditText(this);
         input.setSingleLine(true);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
-        input.setHint("Nama profil");
+        input.setHint("Misalnya, Akun kerja");
         input.setText(existing == null ? "" : existing.name);
         input.setSelectAllOnFocus(true);
-        int pad = Ui.dp(this, 20);
-        input.setPadding(pad, Ui.dp(this, 12), pad, Ui.dp(this, 12));
+        input.setTextColor(Ui.INK);
+        input.setHintTextColor(Ui.MUTED);
+        input.setTextSize(16 * Ui.TEXT_SCALE);
+        input.setBackground(Ui.stateBox(this, Ui.SURFACE, Ui.LINE, Ui.RADIUS_BUTTON,
+                Ui.SURFACE, Ui.ACCENT_LINE));
+        input.setMinHeight(Ui.dp(this, 52));
+        input.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12));
+        content.addView(input, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        new AlertDialog.Builder(this)
+        AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(existing == null ? "Tambah profil" : "Ganti nama profil")
-                .setMessage(existing == null
-                        ? "Beri nama profil. Akun dapat dimasuki nanti melalui halaman Muse."
-                        : "Nama baru hanya mengubah label profil.")
-                .setView(input)
-                .setNegativeButton("Batal", null)
-                .setPositiveButton(existing == null ? "Tambah" : "Simpan", (dialog, which) -> {
-                    String name = input.getText().toString().trim();
-                    if (name.isEmpty()) {
-                        Toast.makeText(this, "Nama profil belum diisi.", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    if (existing == null) {
-                        int slot = ProfileStore.firstFreeSlot(profiles);
-                        if (slot < 0) {
-                            Toast.makeText(this, "Batas 12 profil tercapai. Hapus satu profil untuk menambah lagi.", Toast.LENGTH_LONG).show();
-                            return;
-                        }
-                        profiles.add(new ProfileStore.Profile(UUID.randomUUID().toString(), name, slot));
-                    } else {
-                        existing.name = name;
-                    }
-                    if (!store.save(profiles)) {
-                        Toast.makeText(this, "Profil gagal disimpan.", Toast.LENGTH_LONG).show();
-                    }
-                    renderProfiles();
-                })
-                .show();
+                .setView(content)
+                .create();
+        android.widget.Button save = Ui.button(this,
+                existing == null ? "Tambah profil" : "Simpan nama", true);
+        LinearLayout.LayoutParams saveParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        saveParams.topMargin = Ui.dp(this, 16);
+        saveParams.bottomMargin = Ui.dp(this, 10);
+        content.addView(save, saveParams);
+        save.setOnClickListener(v -> {
+            String name = input.getText().toString().trim();
+            if (name.isEmpty()) {
+                Toast.makeText(this, "Nama profil belum diisi.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (existing == null) {
+                int slot = ProfileStore.firstFreeSlot(profiles);
+                if (slot < 0) {
+                    Toast.makeText(this, "Batas 12 profil tercapai. Hapus satu profil untuk menambah lagi.",
+                            Toast.LENGTH_LONG).show();
+                    return;
+                }
+                profiles.add(new ProfileStore.Profile(UUID.randomUUID().toString(), name, slot));
+            } else {
+                existing.name = name;
+            }
+            if (!store.save(profiles)) {
+                Toast.makeText(this, "Profil gagal disimpan.", Toast.LENGTH_LONG).show();
+            }
+            dialog.dismiss();
+            renderProfiles();
+        });
+        android.widget.Button cancel = Ui.button(this, "Batal", false);
+        cancel.setOnClickListener(v -> dialog.dismiss());
+        content.addView(cancel, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        dialog.show();
+        input.requestFocus();
     }
 
     private void showManageDialog(ProfileStore.Profile profile) {
@@ -550,11 +582,11 @@ public class MainActivity extends Activity {
     }
 
     private void confirmDelete(ProfileStore.Profile profile) {
-        new AlertDialog.Builder(this)
-                .setTitle("Hapus " + profile.name + "?")
-                .setMessage("Profil, foto profil, dan sesi masuk pada slot ini akan dihapus dari aplikasi.")
-                .setNegativeButton("Batal", null)
-                .setPositiveButton("Hapus", (dialog, which) -> {
+        List<String> items = new ArrayList<>();
+        items.add("Hapus profil");
+        Ui.showActionDialog(this, "Hapus " + profile.name + "?",
+                "Profil, foto profil, dan sesi masuk pada slot ini akan dihapus dari aplikasi.",
+                items, null, choice -> {
                     pendingDeleteId = profile.id;
                     Intent intent = new Intent(this, SlotActivities.classForSlot(profile.slot));
                     intent.putExtra(SlotActivity.EXTRA_PROFILE_NAME, profile.name);
@@ -562,8 +594,7 @@ public class MainActivity extends Activity {
                     intent.putExtra(SlotActivity.EXTRA_SLOT, profile.slot);
                     intent.putExtra(SlotActivity.EXTRA_CLEAR_ONLY, true);
                     startActivityForResult(intent, REQUEST_CLEAR_PROFILE);
-                })
-                .show();
+                });
     }
 
     @Override

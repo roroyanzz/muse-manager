@@ -2,19 +2,23 @@ package id.roroyanz.musemanager;
 
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Outline;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.util.TypedValue;
+import android.graphics.drawable.StateListDrawable;
 import android.text.TextUtils;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -22,11 +26,13 @@ import android.widget.TextView;
 import java.util.List;
 
 final class Ui {
-    static int PAPER = Color.rgb(246, 241, 231);
-    static int SURFACE = Color.rgb(255, 252, 245);
-    static int INK = Color.rgb(29, 27, 22);
-    static int MUTED = Color.rgb(82, 76, 66);
-    static int LINE = Color.rgb(216, 207, 190);
+    // Nilai awal sama dengan palet terang di DESIGN.md. ThemeSettings.apply
+    // menggantinya sebelum layar dibangun, termasuk untuk mode gelap.
+    static int PAPER = Color.rgb(238, 243, 240);
+    static int SURFACE = Color.rgb(255, 255, 255);
+    static int INK = Color.rgb(23, 32, 27);
+    static int MUTED = Color.rgb(78, 92, 84);
+    static int LINE = Color.rgb(205, 216, 209);
     static int ACCENT = Color.rgb(176, 62, 24);
     static int ACCENT_LINE = Color.rgb(176, 62, 24);
     static int ACCENT_DARK = Color.rgb(138, 45, 16);
@@ -37,7 +43,7 @@ final class Ui {
     static float TEXT_SCALE = 1.0f;
     static float DENSITY = 1.0f;
 
-    // Diisi ThemeSettings.apply dari pilihan user di Pengaturan.
+    // Diisi ThemeSettings.apply dari pilihan pengguna di Pengaturan.
     static boolean PROFILE_GRID = false;
     static boolean AVATAR_CIRCLE = true;
     static int AVATAR_DP = 52;
@@ -66,6 +72,40 @@ final class Ui {
         return drawable;
     }
 
+    /**
+     * Latar dengan state tekan, fokus, dan nonaktif yang terlihat. Latar
+     * kustom tanpa state akan menimpa umpan balik bawaan Android.
+     */
+    static StateListDrawable stateBox(Context context, int fill, int stroke, int radiusDp,
+                                      int pressedFill, int focusStroke) {
+        StateListDrawable states = new StateListDrawable();
+        states.addState(new int[]{-android.R.attr.state_enabled},
+                box(context, blend(fill, PAPER, 0.55f), LINE, radiusDp));
+        states.addState(new int[]{android.R.attr.state_pressed},
+                box(context, pressedFill, stroke, radiusDp));
+        states.addState(new int[]{android.R.attr.state_focused},
+                thickBox(context, fill, focusStroke, radiusDp));
+        states.addState(new int[]{}, box(context, fill, stroke, radiusDp));
+        return states;
+    }
+
+    private static GradientDrawable thickBox(Context context, int fill, int stroke, int radiusDp) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(fill);
+        drawable.setCornerRadius(dp(context, radiusDp));
+        drawable.setStroke(dp(context, 2), stroke);
+        return drawable;
+    }
+
+    /** Campur dua warna, dipakai untuk state tekan dan nonaktif. */
+    static int blend(int from, int to, float amount) {
+        float keep = 1f - amount;
+        return Color.rgb(
+                Math.round(Color.red(from) * keep + Color.red(to) * amount),
+                Math.round(Color.green(from) * keep + Color.green(to) * amount),
+                Math.round(Color.blue(from) * keep + Color.blue(to) * amount));
+    }
+
     static TextView text(Context context, String value, int sp, int color, boolean bold) {
         TextView view = new TextView(context);
         view.setText(value);
@@ -82,25 +122,36 @@ final class Ui {
         button.setAllCaps(false);
         button.setTextSize(15 * TEXT_SCALE);
         button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        button.setTextColor(primary ? Color.WHITE : INK);
-        button.setBackground(box(context, primary ? ACCENT : SURFACE, primary ? ACCENT_DARK : LINE, RADIUS_BUTTON));
+        button.setTextColor(new ColorStateList(
+                new int[][]{{-android.R.attr.state_enabled}, {}},
+                new int[]{MUTED, primary ? Color.WHITE : INK}));
+        button.setBackground(primary
+                ? stateBox(context, ACCENT, ACCENT_DARK, RADIUS_BUTTON,
+                        ACCENT_DARK, ACCENT_LINE)
+                : stateBox(context, SURFACE, LINE, RADIUS_BUTTON,
+                        blend(SURFACE, INK, 0.08f), ACCENT_LINE));
         button.setMinHeight(dp(context, 48));
         button.setMinimumHeight(dp(context, 48));
         button.setGravity(Gravity.CENTER);
-        button.setPadding(dp(context, 16), 0, dp(context, 16), 0);
-        button.setSingleLine(true);
+        button.setPadding(dp(context, 16), dp(context, 8), dp(context, 16), dp(context, 8));
+        // Label boleh dua baris supaya tidak terpotong pada teks besar.
+        button.setMaxLines(2);
         button.setEllipsize(TextUtils.TruncateAt.END);
         return button;
     }
 
-    /** Tombol ikon ringkas untuk header sempit; target sentuh tetap 48dp. */
-    static Button iconButton(Context context, String glyph, String description) {
-        Button button = button(context, glyph, false);
-        button.setTextSize(20 * TEXT_SCALE);
-        button.setPadding(0, 0, 0, 0);
-        button.setMinWidth(dp(context, 48));
-        button.setMinimumWidth(dp(context, 48));
+    /** Tombol ikon vektor sendiri, target sentuh 48dp, nama aksesibel wajib. */
+    static ImageButton iconButton(Context context, int iconRes, String description, int tint) {
+        ImageButton button = new ImageButton(context);
+        button.setImageResource(iconRes);
+        button.setImageTintList(ColorStateList.valueOf(tint));
+        button.setScaleType(ImageView.ScaleType.CENTER);
         button.setContentDescription(description);
+        button.setBackground(stateBox(context, SURFACE, LINE, RADIUS_BUTTON,
+                blend(SURFACE, INK, 0.08f), ACCENT_LINE));
+        button.setMinimumWidth(dp(context, 48));
+        button.setMinimumHeight(dp(context, 48));
+        button.setPadding(dp(context, 12), dp(context, 12), dp(context, 12), dp(context, 12));
         return button;
     }
 
@@ -118,7 +169,8 @@ final class Ui {
     /**
      * Dialog aksi dengan isi yang bisa digulir. Semua aksi tampil sebagai
      * tombol penuh, jadi tidak ada pilihan yang tersembunyi di bawah
-     * penjelasan seperti pada AlertDialog pesan plus daftar.
+     * penjelasan seperti pada AlertDialog pesan plus daftar. Tombol Batal
+     * juga tombol aplikasi sendiri supaya warna mengikuti aksen dan mode.
      */
     static void showActionDialog(Context context, String title, String message,
                                  List<String> actions, String primaryAction,
@@ -136,28 +188,32 @@ final class Ui {
         AlertDialog dialog = new AlertDialog.Builder(context)
                 .setTitle(title)
                 .setView(scroll)
-                .setNegativeButton("Batal", null)
                 .create();
         for (String action : actions) {
             Button button = button(context, action, action.equals(primaryAction));
-            button.setGravity(Gravity.CENTER);
             button.setOnClickListener(v -> {
                 dialog.dismiss();
                 listener.onAction(action);
             });
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, dp(context, 52));
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             params.bottomMargin = dp(context, 10);
             content.addView(button, params);
         }
+        Button cancel = button(context, "Batal", false);
+        cancel.setOnClickListener(v -> dialog.dismiss());
+        content.addView(cancel, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         scroll.addView(content, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         dialog.show();
     }
 
     /**
-     * Foto profil: gambar hasil sinkron/pilihan user bila ada, kalau belum
-     * ada tampil inisial nama. Bentuk mengikuti pengaturan foto profil.
+     * Foto profil: gambar hasil sinkron atau pilihan pengguna bila ada,
+     * kalau belum ada tampil inisial nama. Bentuk mengikuti pengaturan.
+     * Inisial selalu di atas hijau tinta gelap agar kontrasnya lulus AA
+     * pada mode terang dan gelap.
      */
     static FrameLayout avatarView(Context context, String name, int slot, int sizeDp) {
         FrameLayout frame = new FrameLayout(context);
@@ -170,13 +226,15 @@ final class Ui {
             ImageView image = new ImageView(context);
             image.setImageBitmap(bitmap);
             image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            image.setContentDescription("Foto profil " + name);
+            image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             clipShape(context, image);
             frame.addView(image, new FrameLayout.LayoutParams(size, size));
         } else {
-            TextView initial = text(context, initialOf(name), Math.max(16, sizeDp / 2), Color.WHITE, true);
+            TextView initial = text(context, initialOf(name),
+                    Math.max(16, sizeDp / 2), HERO_TEXT, true);
             initial.setGravity(Gravity.CENTER);
-            initial.setBackground(box(context, INK, Color.TRANSPARENT,
+            initial.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            initial.setBackground(box(context, HERO, Color.TRANSPARENT,
                     AVATAR_CIRCLE ? sizeDp / 2 : Math.min(RADIUS_ROW, 12)));
             frame.addView(initial, new FrameLayout.LayoutParams(size, size));
         }
@@ -200,24 +258,24 @@ final class Ui {
         return trimmed.isEmpty() ? "?" : trimmed.substring(0, 1).toUpperCase();
     }
 
-    /** Latar baris/panel mengikuti gaya baris dan radius pilihan user. */
-    static GradientDrawable rowBackground(Context context) {
+    /** Latar baris atau panel mengikuti gaya baris dan radius pilihan pengguna. */
+    static Drawable rowBackground(Context context) {
         if (ROW_FLAT) {
-            return box(context, PAPER, Color.TRANSPARENT, RADIUS_ROW);
+            return stateBox(context, PAPER, Color.TRANSPARENT, RADIUS_ROW,
+                    blend(PAPER, INK, 0.07f), ACCENT_LINE);
         }
-        return box(context, SURFACE, LINE, RADIUS_ROW);
+        return stateBox(context, SURFACE, LINE, RADIUS_ROW,
+                blend(SURFACE, INK, 0.06f), ACCENT_LINE);
     }
 
-    /** Transisi masuk sederhana; mati bila user memilih kurangi gerak. */
-    static void animateIn(View view, int index) {
+    /**
+     * Transisi masuk singkat untuk satu titik fokus per layar, sesuai dial
+     * MOTION 1. Mati bila pengguna memilih Kurangi gerak.
+     */
+    static void animateIn(View view) {
         if (!MOTION_ON) return;
         view.setAlpha(0f);
-        view.setTranslationY(dp(view.getContext(), 12));
-        view.setScaleX(0.99f);
-        view.setScaleY(0.99f);
-        view.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
-                .setDuration(260)
-                .setStartDelay(Math.min(index, 8) * 40L)
-                .start();
+        view.setTranslationY(dp(view.getContext(), 8));
+        view.animate().alpha(1f).translationY(0f).setDuration(200).start();
     }
 }
