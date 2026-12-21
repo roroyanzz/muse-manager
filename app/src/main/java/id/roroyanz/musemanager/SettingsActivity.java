@@ -84,6 +84,69 @@ public class SettingsActivity extends Activity {
         addChoice(root, "Lega", "roomy".equals(ThemeSettings.density(this)),
                 () -> { ThemeSettings.saveDensity(this, "roomy"); recreate(); });
 
+        addSection(root, "Tata letak profil", "Daftar baris penuh atau grid dua kolom di layar utama.");
+        addChoice(root, "Daftar", "list".equals(ThemeSettings.profileLayout(this)),
+                () -> { ThemeSettings.saveProfileLayout(this, "list"); recreate(); });
+        addChoice(root, "Grid dua kolom", "grid".equals(ThemeSettings.profileLayout(this)),
+                () -> { ThemeSettings.saveProfileLayout(this, "grid"); recreate(); });
+
+        addSection(root, "Bentuk PP", "PP akun di daftar profil dan header halaman Muse.");
+        addChoice(root, "Lingkaran", "circle".equals(ThemeSettings.avatarShape(this)),
+                () -> { ThemeSettings.saveAvatarShape(this, "circle"); recreate(); });
+        addChoice(root, "Kotak membulat", "rounded".equals(ThemeSettings.avatarShape(this)),
+                () -> { ThemeSettings.saveAvatarShape(this, "rounded"); recreate(); });
+
+        addSection(root, "Ukuran PP", "Ukuran gambar profil di daftar akun.");
+        addChoice(root, "Kecil", "small".equals(ThemeSettings.avatarSize(this)),
+                () -> { ThemeSettings.saveAvatarSize(this, "small"); recreate(); });
+        addChoice(root, "Normal", "normal".equals(ThemeSettings.avatarSize(this)),
+                () -> { ThemeSettings.saveAvatarSize(this, "normal"); recreate(); });
+        addChoice(root, "Besar", "large".equals(ThemeSettings.avatarSize(this)),
+                () -> { ThemeSettings.saveAvatarSize(this, "large"); recreate(); });
+
+        addSection(root, "Label status sesi", "Teks kecil di bawah nama profil, misalnya sesi terpisah.");
+        addChoice(root, "Tampilkan", ThemeSettings.showStatus(this),
+                () -> { ThemeSettings.saveShowStatus(this, true); recreate(); });
+        addChoice(root, "Sembunyikan", !ThemeSettings.showStatus(this),
+                () -> { ThemeSettings.saveShowStatus(this, false); recreate(); });
+
+        addSection(root, "Gaya baris", "Berbingkai memakai garis tepi, datar tanpa bingkai.");
+        addChoice(root, "Berbingkai", "framed".equals(ThemeSettings.rowStyle(this)),
+                () -> { ThemeSettings.saveRowStyle(this, "framed"); recreate(); });
+        addChoice(root, "Datar", "flat".equals(ThemeSettings.rowStyle(this)),
+                () -> { ThemeSettings.saveRowStyle(this, "flat"); recreate(); });
+
+        addSection(root, "Sudut tampilan", "Radius sudut baris, panel, dan tombol.");
+        addChoice(root, "Tajam", "sharp".equals(ThemeSettings.cornerRadius(this)),
+                () -> { ThemeSettings.saveCornerRadius(this, "sharp"); recreate(); });
+        addChoice(root, "Lembut", "soft".equals(ThemeSettings.cornerRadius(this)),
+                () -> { ThemeSettings.saveCornerRadius(this, "soft"); recreate(); });
+        addChoice(root, "Membulat", "round".equals(ThemeSettings.cornerRadius(this)),
+                () -> { ThemeSettings.saveCornerRadius(this, "round"); recreate(); });
+
+        addSection(root, "Gerak", "Animasi transisi daftar profil dan panel.");
+        addChoice(root, "Animasi hidup", "on".equals(ThemeSettings.motion(this)),
+                () -> { ThemeSettings.saveMotion(this, "on"); recreate(); });
+        addChoice(root, "Kurangi gerak", "reduced".equals(ThemeSettings.motion(this)),
+                () -> { ThemeSettings.saveMotion(this, "reduced"); recreate(); });
+
+        addSection(root, "Contoh PP", "Begini PP tampil di daftar profil. PP asli disinkronkan dari dalam profil Muse.");
+        LinearLayout sample = new LinearLayout(this);
+        sample.setOrientation(LinearLayout.HORIZONTAL);
+        sample.setGravity(Gravity.CENTER_VERTICAL);
+        sample.setBackground(Ui.rowBackground(this));
+        sample.setPadding(Ui.space(this, 14), Ui.space(this, 12), Ui.space(this, 14), Ui.space(this, 12));
+        sample.addView(Ui.avatarView(this, "Joko", 0, Ui.AVATAR_DP));
+        LinearLayout sampleLabels = new LinearLayout(this);
+        sampleLabels.setOrientation(LinearLayout.VERTICAL);
+        sampleLabels.setPadding(Ui.dp(this, 14), 0, 0, 0);
+        sampleLabels.addView(Ui.text(this, "Joko", 19, Ui.INK, true));
+        if (Ui.SHOW_STATUS) {
+            sampleLabels.addView(Ui.text(this, "Ketuk untuk membuka. Sesi terpisah.", 13, Ui.MUTED, false));
+        }
+        sample.addView(sampleLabels);
+        root.addView(sample);
+
         TextView previewTitle = Ui.text(this, "Contoh tombol", 17, Ui.INK, true);
         previewTitle.setPadding(0, Ui.space(this, 24), 0, Ui.space(this, 10));
         root.addView(previewTitle);
@@ -141,7 +204,9 @@ public class SettingsActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setBackground(Ui.box(this, Ui.SURFACE, selected ? Ui.ACCENT_LINE : Ui.LINE, 8));
+        row.setBackground(Ui.ROW_FLAT && !selected
+                ? Ui.box(this, Ui.PAPER, Color.TRANSPARENT, Ui.RADIUS_ROW)
+                : Ui.box(this, Ui.SURFACE, selected ? Ui.ACCENT_LINE : Ui.LINE, Ui.RADIUS_ROW));
         row.setPadding(Ui.space(this, 12), Ui.space(this, 8), Ui.space(this, 12), Ui.space(this, 8));
         row.setMinimumHeight(Ui.dp(this, 64));
         row.setClickable(true);

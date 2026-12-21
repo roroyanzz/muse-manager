@@ -3,6 +3,9 @@ package id.roroyanz.musemanager;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.Gravity;
@@ -16,12 +19,16 @@ import android.widget.TextView;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 import java.io.File;
+import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.Locale;
 import java.util.List;
 import java.util.UUID;
 
 public class MainActivity extends Activity {
     private static final int REQUEST_CLEAR_PROFILE = 7001;
+    private static final int REQUEST_PICK_AVATAR = 7002;
+    private ProfileStore.Profile pendingAvatarProfile;
     private ProfileStore store;
     private List<ProfileStore.Profile> profiles;
     private LinearLayout list;
@@ -93,7 +100,7 @@ public class MainActivity extends Activity {
         empty = Ui.text(this,
                 "Belum ada profil. Tambah profil dulu, lalu login di halaman Muse.",
                 16, Ui.INK, false);
-        empty.setBackground(Ui.box(this, Ui.SURFACE, Ui.LINE, 8));
+        empty.setBackground(Ui.rowBackground(this));
         empty.setPadding(Ui.dp(this, 16), Ui.dp(this, 18), Ui.dp(this, 16), Ui.dp(this, 18));
         root.addView(empty);
 
@@ -119,7 +126,7 @@ public class MainActivity extends Activity {
     private View buildUpdatePanel() {
         updatePanel = new LinearLayout(this);
         updatePanel.setOrientation(LinearLayout.VERTICAL);
-        updatePanel.setBackground(Ui.box(this, Ui.SURFACE, Ui.LINE, 8));
+        updatePanel.setBackground(Ui.rowBackground(this));
         updatePanel.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 16), Ui.dp(this, 14));
         LinearLayout.LayoutParams panelParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -269,6 +276,8 @@ public class MainActivity extends Activity {
             recreate();
             return;
         }
+        // PP bisa baru disinkronkan dari dalam profil, jadi daftar digambar ulang.
+        if (list != null && profiles != null) renderProfiles();
         if (downloadedUpdate != null && pendingUpdate != null && updater != null) {
             updateListener.onDownloadReady(pendingUpdate, downloadedUpdate);
         }
@@ -283,16 +292,79 @@ public class MainActivity extends Activity {
     private void renderProfiles() {
         list.removeAllViews();
         empty.setVisibility(profiles.isEmpty() ? View.VISIBLE : View.GONE);
-        for (ProfileStore.Profile profile : profiles) {
-            list.addView(profileRow(profile));
+        if (Ui.PROFILE_GRID) {
+            for (int i = 0; i < profiles.size(); i += 2) {
+                LinearLayout row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                rowParams.bottomMargin = Ui.dp(this, 10);
+                row.setLayoutParams(rowParams);
+                View first = profileCell(profiles.get(i));
+                row.addView(first, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+                if (i + 1 < profiles.size()) {
+                    View second = profileCell(profiles.get(i + 1));
+                    LinearLayout.LayoutParams secondParams = new LinearLayout.LayoutParams(
+                            0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+                    secondParams.leftMargin = Ui.dp(this, 10);
+                    row.addView(second, secondParams);
+                } else {
+                    View spacer = new View(this);
+                    LinearLayout.LayoutParams spacerParams = new LinearLayout.LayoutParams(
+                            0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+                    spacerParams.leftMargin = Ui.dp(this, 10);
+                    row.addView(spacer, spacerParams);
+                }
+                list.addView(row);
+                Ui.animateIn(row, i / 2);
+            }
+            return;
         }
+        int index = 0;
+        for (ProfileStore.Profile profile : profiles) {
+            View row = profileRow(profile);
+            list.addView(row);
+            Ui.animateIn(row, index++);
+        }
+    }
+
+    private View profileCell(ProfileStore.Profile profile) {
+        LinearLayout cell = new LinearLayout(this);
+        cell.setOrientation(LinearLayout.VERTICAL);
+        cell.setGravity(Gravity.CENTER_HORIZONTAL);
+        cell.setBackground(Ui.rowBackground(this));
+        cell.setPadding(Ui.space(this, 12), Ui.space(this, 16), Ui.space(this, 12), Ui.space(this, 12));
+        cell.setMinimumHeight(Ui.dp(this, 132));
+        cell.setClickable(true);
+        cell.setFocusable(true);
+        cell.setContentDescription("Buka profil " + profile.name);
+        cell.setOnClickListener(v -> openProfile(profile));
+        cell.addView(Ui.avatarView(this, profile.name, profile.slot, Ui.AVATAR_DP));
+        TextView name = Ui.text(this, profile.name, 18, Ui.INK, true);
+        name.setGravity(Gravity.CENTER);
+        name.setPadding(0, Ui.dp(this, 10), 0, 0);
+        cell.addView(name);
+        if (Ui.SHOW_STATUS) {
+            TextView status = Ui.text(this, AvatarStore.exists(this, profile.slot)
+                    ? "PP tersinkron. Sesi terpisah." : "Sesi terpisah.", 12, Ui.MUTED, false);
+            status.setGravity(Gravity.CENTER);
+            cell.addView(status);
+        }
+        android.widget.Button manage = Ui.button(this, "Atur", false);
+        manage.setContentDescription("Atur profil " + profile.name);
+        manage.setOnClickListener(v -> showManageDialog(profile));
+        LinearLayout.LayoutParams manageParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 48));
+        manageParams.topMargin = Ui.dp(this, 12);
+        cell.addView(manage, manageParams);
+        return cell;
     }
 
     private View profileRow(ProfileStore.Profile profile) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setBackground(Ui.box(this, Ui.SURFACE, Ui.LINE, 8));
+        row.setBackground(Ui.rowBackground(this));
         row.setPadding(Ui.space(this, 14), Ui.space(this, 12), Ui.space(this, 10), Ui.space(this, 12));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -304,16 +376,17 @@ public class MainActivity extends Activity {
         row.setContentDescription("Buka profil " + profile.name);
         row.setOnClickListener(v -> openProfile(profile));
 
-        TextView initial = Ui.text(this, initialOf(profile.name), 20, android.graphics.Color.WHITE, true);
-        initial.setGravity(Gravity.CENTER);
-        initial.setBackground(Ui.box(this, Ui.INK, android.graphics.Color.TRANSPARENT, 4));
-        row.addView(initial, new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
+        row.addView(Ui.avatarView(this, profile.name, profile.slot, Ui.AVATAR_DP));
 
         LinearLayout labels = new LinearLayout(this);
         labels.setOrientation(LinearLayout.VERTICAL);
         labels.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 8), 0);
         labels.addView(Ui.text(this, profile.name, 19, Ui.INK, true));
-        labels.addView(Ui.text(this, "Ketuk untuk membuka. Sesi terpisah.", 13, Ui.MUTED, false));
+        if (Ui.SHOW_STATUS) {
+            labels.addView(Ui.text(this, AvatarStore.exists(this, profile.slot)
+                    ? "Ketuk untuk membuka. PP tersinkron, sesi terpisah."
+                    : "Ketuk untuk membuka. Sesi terpisah.", 13, Ui.MUTED, false));
+        }
         row.addView(labels, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
         android.widget.Button manage = Ui.button(this, "Atur", false);
@@ -381,14 +454,64 @@ public class MainActivity extends Activity {
     }
 
     private void showManageDialog(ProfileStore.Profile profile) {
+        List<String> items = new ArrayList<>();
+        items.add("Ganti nama");
+        items.add("Pilih gambar PP");
+        if (AvatarStore.exists(this, profile.slot)) items.add("Hapus PP");
+        items.add("Hapus profil");
         new AlertDialog.Builder(this)
                 .setTitle(profile.name)
-                .setItems(new CharSequence[]{"Ganti nama", "Hapus profil"}, (dialog, which) -> {
-                    if (which == 0) showNameDialog(profile);
-                    else confirmDelete(profile);
+                .setMessage("PP mengikuti akun Muse: buka profil, login, lalu ketuk tombol PP dan Sinkronkan PP.")
+                .setItems(items.toArray(new CharSequence[0]), (dialog, which) -> {
+                    String choice = items.get(which);
+                    if ("Ganti nama".equals(choice)) showNameDialog(profile);
+                    else if ("Pilih gambar PP".equals(choice)) pickAvatar(profile);
+                    else if ("Hapus PP".equals(choice)) {
+                        AvatarStore.delete(this, profile.slot);
+                        renderProfiles();
+                        Toast.makeText(this, "PP " + profile.name + " dihapus.", Toast.LENGTH_SHORT).show();
+                    } else confirmDelete(profile);
                 })
                 .setNegativeButton("Batal", null)
                 .show();
+    }
+
+    private void pickAvatar(ProfileStore.Profile profile) {
+        pendingAvatarProfile = profile;
+        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+        intent.setType("image/*");
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        try {
+            startActivityForResult(Intent.createChooser(intent, "Pilih gambar PP"), REQUEST_PICK_AVATAR);
+        } catch (Exception e) {
+            pendingAvatarProfile = null;
+            Toast.makeText(this, "Aplikasi pemilih gambar tidak ditemukan.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void savePickedAvatar(Uri uri) {
+        if (pendingAvatarProfile == null || uri == null) return;
+        ProfileStore.Profile profile = pendingAvatarProfile;
+        pendingAvatarProfile = null;
+        new Thread(() -> {
+            boolean ok = false;
+            try (InputStream in = getContentResolver().openInputStream(uri)) {
+                if (in != null) {
+                    Bitmap bitmap = BitmapFactory.decodeStream(in);
+                    ok = bitmap != null && AvatarStore.save(this, profile.slot, bitmap);
+                }
+            } catch (Exception ignored) {
+            }
+            boolean saved = ok;
+            runOnUiThread(() -> {
+                if (saved) {
+                    renderProfiles();
+                    Toast.makeText(this, "PP " + profile.name + " disimpan.", Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(this, "Gambar PP gagal dibaca. Coba gambar lain.", Toast.LENGTH_LONG).show();
+                }
+            });
+        }).start();
     }
 
     private void confirmDelete(ProfileStore.Profile profile) {
@@ -411,8 +534,16 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_PICK_AVATAR) {
+            if (resultCode == RESULT_OK && data != null) savePickedAvatar(data.getData());
+            else pendingAvatarProfile = null;
+            return;
+        }
         if (requestCode != REQUEST_CLEAR_PROFILE) return;
         if (resultCode == RESULT_OK && pendingDeleteId != null) {
+            for (ProfileStore.Profile p : profiles) {
+                if (p.id.equals(pendingDeleteId)) AvatarStore.delete(this, p.slot);
+            }
             profiles.removeIf(p -> p.id.equals(pendingDeleteId));
             store.save(profiles);
             renderProfiles();

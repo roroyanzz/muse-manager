@@ -1,8 +1,8 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1",
-  "apkBase64Url": "https://raw.githubusercontent.com/roroyanzz/muse-manager/main/releases/muse-multi-manager-1.1.apk.b64",
-  "sha256": "2d491988907cdca6bbda04ebdcf3e904ff4fa1cdca989e567c1f7dcd97b46962",
-  "apkSizeBytes": 45807,
-  "notes": "Menambah cek update otomatis terverifikasi SHA-256 dan Pengaturan tampilan."
+  "versionCode": 3,
+  "versionName": "1.2",
+  "apkBase64Url": "https://raw.githubusercontent.com/roroyanzz/muse-manager/main/releases/muse-multi-manager-1.2.apk.b64",
+  "sha256": "72c2b2214c4d126951b1bef931f2a59112bf1af1e58bd601d39b5a8f78e400a3",
+  "apkSizeBytes": 58095,
+  "notes": "PP tiap profil bisa disinkronkan dari akun Muse yang sedang login, plus pengaturan UI/UX: tata letak daftar/grid, bentuk dan ukuran PP, label status, gaya baris, sudut tampilan, dan gerak."
 }

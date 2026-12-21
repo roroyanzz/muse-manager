@@ -2,17 +2,21 @@ package id.roroyanz.musemanager;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Base64;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.SslErrorHandler;
 import android.webkit.ValueCallback;
@@ -29,8 +33,13 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 abstract class SlotActivity extends Activity {
     static final String EXTRA_PROFILE_NAME = "profile_name";
@@ -40,6 +49,7 @@ abstract class SlotActivity extends Activity {
     private static final String START_URL = "https://muse.ai";
     private static final int REQUEST_FILE = 8001;
     private static final int REQUEST_MEDIA_PERMISSION = 8002;
+    private static final int REQUEST_PICK_AVATAR = 8003;
 
     protected abstract int slotNumber();
 
@@ -50,13 +60,18 @@ abstract class SlotActivity extends Activity {
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest pendingPermission;
     private boolean clearOnly;
+    private int slot;
+    private String profileName;
+    private LinearLayout avatarBox;
+    private String pendingSyncToken;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         boolean dark = ThemeSettings.apply(this);
         setTheme(dark ? R.style.AppTheme_Dark : R.style.AppTheme);
         super.onCreate(savedInstanceState);
-        int slot = getIntent().getIntExtra(EXTRA_SLOT, slotNumber());
+        slot = getIntent().getIntExtra(EXTRA_SLOT, slotNumber());
+        profileName = getIntent().getStringExtra(EXTRA_PROFILE_NAME);
         clearOnly = getIntent().getBooleanExtra(EXTRA_CLEAR_ONLY, false);
 
         // Harus sebelum WebView pertama dibuat di proses slot ini.
@@ -94,6 +109,7 @@ abstract class SlotActivity extends Activity {
     }
 
     private void clearSlotData() {
+        AvatarStore.delete(this, slot);
         webView.clearCache(true);
         webView.clearHistory();
         webView.clearFormData();
@@ -122,10 +138,33 @@ abstract class SlotActivity extends Activity {
         profiles.setOnClickListener(v -> finish());
         bar.addView(profiles, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 48)));
 
+        avatarBox = new LinearLayout(this);
+        avatarBox.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams avatarParams = new LinearLayout.LayoutParams(
+                Ui.dp(this, 48), Ui.dp(this, 48));
+        avatarParams.leftMargin = Ui.dp(this, 8);
+        bar.addView(avatarBox, avatarParams);
+        refreshAvatarThumb();
+
+        LinearLayout titles = new LinearLayout(this);
+        titles.setOrientation(LinearLayout.VERTICAL);
+        titles.setPadding(Ui.dp(this, 10), 0, Ui.dp(this, 6), 0);
         TextView title = Ui.text(this, profileName == null ? "Muse" : profileName, 18, Ui.INK, true);
-        title.setGravity(Gravity.CENTER);
         title.setSingleLine(true);
-        bar.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        titles.addView(title);
+        if (Ui.SHOW_STATUS) {
+            titles.addView(Ui.text(this, AvatarStore.exists(this, slot)
+                    ? "PP tersinkron" : "PP belum disinkronkan", 12, Ui.MUTED, false));
+        }
+        bar.addView(titles, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+
+        Button avatarButton = Ui.button(this, "PP", false);
+        avatarButton.setContentDescription("Sinkronkan atau pilih PP profil ini");
+        avatarButton.setOnClickListener(v -> showAvatarDialog());
+        LinearLayout.LayoutParams avatarButtonParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 48));
+        avatarButtonParams.rightMargin = Ui.dp(this, 8);
+        bar.addView(avatarButton, avatarButtonParams);
 
         Button reload = Ui.button(this, "Ulang", false);
         reload.setContentDescription("Muat ulang halaman Muse");
@@ -182,6 +221,204 @@ abstract class SlotActivity extends Activity {
         return root;
     }
 
+    private void refreshAvatarThumb() {
+        if (avatarBox == null) return;
+        avatarBox.removeAllViews();
+        avatarBox.addView(Ui.avatarView(this, profileName == null ? "Muse" : profileName, slot, 40));
+    }
+
+    private void showAvatarDialog() {
+        List<String> items = new ArrayList<>();
+        items.add("Sinkronkan PP dari Muse");
+        items.add("Pilih gambar PP");
+        if (AvatarStore.exists(this, slot)) items.add("Hapus PP");
+        new AlertDialog.Builder(this)
+                .setTitle("PP " + (profileName == null ? "profil ini" : profileName))
+                .setMessage("Sinkron mengambil gambar avatar akun Muse yang sedang login di profil ini. "
+                        + "Pastikan halaman Muse sudah terbuka dan akunnya benar.")
+                .setItems(items.toArray(new CharSequence[0]), (dialog, which) -> {
+                    String choice = items.get(which);
+                    if ("Sinkronkan PP dari Muse".equals(choice)) syncAvatarFromPage();
+                    else if ("Pilih gambar PP".equals(choice)) pickAvatarFromGallery();
+                    else {
+                        AvatarStore.delete(this, slot);
+                        refreshAvatarThumb();
+                        Toast.makeText(this, "PP dihapus.", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton("Batal", null)
+                .show();
+    }
+
+    private void pickAvatarFromGallery() {
+        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+        intent.setType("image/*");
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        try {
+            startActivityForResult(Intent.createChooser(intent, "Pilih gambar PP"), REQUEST_PICK_AVATAR);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, "Aplikasi pemilih gambar tidak ditemukan.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private boolean isMuseHost(String url) {
+        if (url == null) return false;
+        try {
+            Uri uri = Uri.parse(url);
+            String host = uri.getHost();
+            return "https".equalsIgnoreCase(uri.getScheme()) && host != null
+                    && (host.equals("muse.ai") || host.endsWith(".muse.ai"));
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void syncAvatarFromPage() {
+        if (webView == null || !isMuseHost(webView.getUrl())) {
+            Toast.makeText(this, "Buka halaman muse.ai dan login dulu, lalu sinkronkan PP.",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        pendingSyncToken = UUID.randomUUID().toString();
+        Toast.makeText(this, "Mencari PP akun di halaman Muse...", Toast.LENGTH_SHORT).show();
+        webView.evaluateJavascript(avatarExtractionScript(pendingSyncToken), null);
+    }
+
+    /**
+     * Skrip terbatas yang hanya jalan atas ketukan user. Mencari gambar
+     * avatar akun yang sedang tampil: label avatar/profile/account,
+     * ukuran kecil mendekati kotak, posisi header/sidebar. Logo dan
+     * gambar besar di isi chat dihindari. Hasil dikirim ke bridge
+     * Android bersama token sekali pakai.
+     */
+    private String avatarExtractionScript(String token) {
+        return "(function(){"
+                + "var TOKEN='" + token + "';"
+                + "function send(kind,value){try{MuseManagerAvatar.onAvatar(TOKEN,kind,value||'');}catch(e){}}"
+                + "function label(el){return ((el.alt||'')+' '+(el.getAttribute&&el.getAttribute('aria-label')||'')+' '"
+                + "+(el.title||'')+' '+(el.className&&el.className.baseVal!==undefined?el.className.baseVal:el.className||'')+' '+(el.id||'')).toLowerCase();}"
+                + "function inChrome(el){var n=el;for(var i=0;i<6&&n;i++){var t=(n.tagName||'').toLowerCase();"
+                + "var r=n.getBoundingClientRect?n.getBoundingClientRect():null;"
+                + "if(t==='header'||t==='nav'||t==='aside')return true;"
+                + "if(r&&(r.top<90||r.left<90))return true;n=n.parentElement;}return false;}"
+                + "var cands=[];"
+                + "var imgs=document.querySelectorAll('img');"
+                + "for(var i=0;i<imgs.length;i++){var img=imgs[i];var r=img.getBoundingClientRect();"
+                + "var w=r.width,h=r.height;if(w<18||h<18||w>220||h>220)continue;"
+                + "var ratio=w/h;if(ratio<0.6||ratio>1.7)continue;"
+                + "var src=img.currentSrc||img.src||'';if(!src)continue;"
+                + "var lab=label(img);var score=0;"
+                + "if(/avatar|profile|account|user|photo|picture/.test(lab))score+=60;"
+                + "if(/avatar|profile|account|user/.test(src.toLowerCase()))score+=35;"
+                + "if(inChrome(img))score+=30;"
+                + "if(w>=24&&w<=96&&h>=24&&h<=96)score+=20;"
+                + "if(Math.abs(ratio-1)<0.15)score+=10;"
+                + "if(/logo|wordmark|icon|sprite|emoji|sticker/.test(lab))score-=80;"
+                + "if(/logo|wordmark|favicon/.test(src.toLowerCase()))score-=80;"
+                + "cands.push({el:img,src:src,score:score});}"
+                + "var els=document.querySelectorAll('header *,nav *,aside *');"
+                + "for(var j=0;j<els.length;j++){var el=els[j];var st=getComputedStyle(el);"
+                + "var bg=st.backgroundImage||'';var m=bg.match(/url\\([\"']?(https:[^\"')]+)[\"']?\\)/);"
+                + "if(!m)continue;var rr=el.getBoundingClientRect();"
+                + "if(rr.width<18||rr.height<18||rr.width>160||rr.height>160)continue;"
+                + "var lab2=label(el);var sc=25;"
+                + "if(/avatar|profile|account|user|photo/.test(lab2))sc+=60;"
+                + "if(/logo|wordmark/.test(lab2)||/logo|wordmark/.test(m[1].toLowerCase()))sc-=80;"
+                + "cands.push({el:null,src:m[1],score:sc});}"
+                + "cands.sort(function(a,b){return b.score-a.score;});"
+                + "if(!cands.length||cands[0].score<35){send('none','');return;}"
+                + "var best=cands[0];"
+                + "if(best.el){try{var c=document.createElement('canvas');"
+                + "var nw=best.el.naturalWidth||0,nh=best.el.naturalHeight||0;"
+                + "if(nw>=16&&nh>=16){var edge=Math.min(nw,nh,256);c.width=edge;c.height=edge;"
+                + "var ctx=c.getContext('2d');var sx=(nw-Math.min(nw,nh))/2,sy=(nh-Math.min(nw,nh))/2;"
+                + "ctx.drawImage(best.el,sx,sy,Math.min(nw,nh),Math.min(nw,nh),0,0,edge,edge);"
+                + "send('data',c.toDataURL('image/png'));return;}}catch(e){}}"
+                + "send('url',best.src);"
+                + "})();";
+    }
+
+    /** Bridge hanya menerima hasil sinkron bertoken dari halaman muse.ai. */
+    final class AvatarBridge {
+        @JavascriptInterface
+        public void onAvatar(String token, String kind, String value) {
+            runOnUiThread(() -> handleAvatarResult(token, kind, value));
+        }
+    }
+
+    private void handleAvatarResult(String token, String kind, String value) {
+        if (pendingSyncToken == null || !pendingSyncToken.equals(token)) return;
+        pendingSyncToken = null;
+        if (webView == null || !isMuseHost(webView.getUrl())) {
+            Toast.makeText(this, "Sinkron PP dibatalkan karena halaman bukan muse.ai.",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        if ("none".equals(kind) || value == null || value.isEmpty()) {
+            Toast.makeText(this, "PP akun tidak ditemukan di halaman ini. "
+                    + "Pastikan sudah login, buka halaman utama Muse, lalu coba lagi. "
+                    + "Atau pilih gambar PP manual.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        new Thread(() -> {
+            boolean ok = false;
+            String error = "PP gagal disimpan. Coba lagi atau pilih gambar manual.";
+            try {
+                if ("data".equals(kind)) {
+                    ok = saveAvatarDataUrl(value);
+                } else if ("url".equals(kind)) {
+                    ok = downloadAndSaveAvatar(value);
+                    if (!ok) error = "Gambar PP gagal diunduh. Coba lagi atau pilih gambar manual.";
+                }
+            } catch (Exception ignored) {
+            }
+            boolean saved = ok;
+            String message = saved
+                    ? "PP " + (profileName == null ? "profil" : profileName) + " tersinkron."
+                    : error;
+            runOnUiThread(() -> {
+                if (saved) refreshAvatarThumb();
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+            });
+        }).start();
+    }
+
+    private boolean saveAvatarDataUrl(String dataUrl) {
+        int comma = dataUrl.indexOf(',');
+        if (comma < 0 || !dataUrl.startsWith("data:image/")) return false;
+        String base64 = dataUrl.substring(comma + 1);
+        if (base64.length() > 2_000_000) return false;
+        byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+        return AvatarStore.saveBytes(this, slot, bytes);
+    }
+
+    private boolean downloadAndSaveAvatar(String urlValue) throws Exception {
+        URL url = new URL(urlValue);
+        if (!"https".equalsIgnoreCase(url.getProtocol())) return false;
+        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+        connection.setConnectTimeout(10000);
+        connection.setReadTimeout(15000);
+        connection.setInstanceFollowRedirects(true);
+        connection.setRequestProperty("Accept", "image/*");
+        try {
+            if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) return false;
+            String type = connection.getContentType();
+            if (type != null && !type.toLowerCase().startsWith("image/")) return false;
+            try (InputStream in = connection.getInputStream();
+                 ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                byte[] buffer = new byte[8192];
+                int read;
+                while ((read = in.read(buffer)) != -1) {
+                    out.write(buffer, 0, read);
+                    if (out.size() > 3_000_000) return false;
+                }
+                return AvatarStore.saveBytes(this, slot, out.toByteArray());
+            }
+        } finally {
+            connection.disconnect();
+        }
+    }
+
     private void configureWebView() {
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -198,6 +435,8 @@ abstract class SlotActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             settings.setSafeBrowsingEnabled(true);
         }
+
+        webView.addJavascriptInterface(new AvatarBridge(), "MuseManagerAvatar");
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
@@ -317,6 +556,28 @@ abstract class SlotActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_PICK_AVATAR) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                Uri uri = data.getData();
+                new Thread(() -> {
+                    boolean ok = false;
+                    try (InputStream in = getContentResolver().openInputStream(uri)) {
+                        if (in != null) {
+                            Bitmap bitmap = BitmapFactory.decodeStream(in);
+                            ok = bitmap != null && AvatarStore.save(this, slot, bitmap);
+                        }
+                    } catch (Exception ignored) {
+                    }
+                    boolean saved = ok;
+                    runOnUiThread(() -> {
+                        if (saved) refreshAvatarThumb();
+                        Toast.makeText(this, saved ? "PP disimpan." : "Gambar PP gagal dibaca. Coba gambar lain.",
+                                Toast.LENGTH_LONG).show();
+                    });
+                }).start();
+            }
+            return;
+        }
         if (requestCode != REQUEST_FILE || fileCallback == null) return;
         Uri[] result = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
         fileCallback.onReceiveValue(result);

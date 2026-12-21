@@ -15,6 +15,13 @@ final class ThemeSettings {
     private static final String KEY_ACCENT = "accent";
     private static final String KEY_TEXT = "text_size";
     private static final String KEY_DENSITY = "density";
+    private static final String KEY_LAYOUT = "profile_layout";
+    private static final String KEY_AVATAR_SHAPE = "avatar_shape";
+    private static final String KEY_AVATAR_SIZE = "avatar_size";
+    private static final String KEY_SHOW_STATUS = "show_status";
+    private static final String KEY_ROW_STYLE = "row_style";
+    private static final String KEY_MOTION = "motion";
+    private static final String KEY_RADIUS = "corner_radius";
 
     static final String[] ACCENT_IDS = {"orange", "green", "blue", "brick"};
     static final String[] ACCENT_LABELS = {"Oranye bakar", "Hijau daun", "Biru tinta", "Merah bata"};
@@ -59,6 +66,40 @@ final class ThemeSettings {
         return prefs(context).getString(KEY_DENSITY, "comfortable");
     }
 
+    /** "list" baris penuh, "grid" dua kolom. */
+    static String profileLayout(Context context) {
+        return prefs(context).getString(KEY_LAYOUT, "list");
+    }
+
+    /** "circle" lingkaran, "rounded" kotak membulat. */
+    static String avatarShape(Context context) {
+        return prefs(context).getString(KEY_AVATAR_SHAPE, "circle");
+    }
+
+    /** "small", "normal", "large". */
+    static String avatarSize(Context context) {
+        return prefs(context).getString(KEY_AVATAR_SIZE, "normal");
+    }
+
+    static boolean showStatus(Context context) {
+        return prefs(context).getBoolean(KEY_SHOW_STATUS, true);
+    }
+
+    /** "framed" baris berbingkai, "flat" baris datar tanpa bingkai. */
+    static String rowStyle(Context context) {
+        return prefs(context).getString(KEY_ROW_STYLE, "framed");
+    }
+
+    /** "on" animasi transisi, "reduced" kurangi gerak. */
+    static String motion(Context context) {
+        return prefs(context).getString(KEY_MOTION, "on");
+    }
+
+    /** "sharp", "soft", "round". */
+    static String cornerRadius(Context context) {
+        return prefs(context).getString(KEY_RADIUS, "soft");
+    }
+
     static void save(Context context, String key, String value) {
         prefs(context).edit().putString(key, value).apply();
     }
@@ -67,6 +108,16 @@ final class ThemeSettings {
     static void saveAccent(Context context, String value) { save(context, KEY_ACCENT, value); }
     static void saveTextSize(Context context, String value) { save(context, KEY_TEXT, value); }
     static void saveDensity(Context context, String value) { save(context, KEY_DENSITY, value); }
+    static void saveProfileLayout(Context context, String value) { save(context, KEY_LAYOUT, value); }
+    static void saveAvatarShape(Context context, String value) { save(context, KEY_AVATAR_SHAPE, value); }
+    static void saveAvatarSize(Context context, String value) { save(context, KEY_AVATAR_SIZE, value); }
+    static void saveRowStyle(Context context, String value) { save(context, KEY_ROW_STYLE, value); }
+    static void saveMotion(Context context, String value) { save(context, KEY_MOTION, value); }
+    static void saveCornerRadius(Context context, String value) { save(context, KEY_RADIUS, value); }
+
+    static void saveShowStatus(Context context, boolean value) {
+        prefs(context).edit().putBoolean(KEY_SHOW_STATUS, value).apply();
+    }
 
     static boolean isDark(Context context) {
         String mode = mode(context);
@@ -113,10 +164,32 @@ final class ThemeSettings {
         Ui.TEXT_SCALE = "small".equals(text) ? 0.92f : "large".equals(text) ? 1.12f : 1.0f;
         String density = density(context);
         Ui.DENSITY = "compact".equals(density) ? 0.85f : "roomy".equals(density) ? 1.15f : 1.0f;
+
+        Ui.PROFILE_GRID = "grid".equals(profileLayout(context));
+        Ui.AVATAR_CIRCLE = !"rounded".equals(avatarShape(context));
+        String avatarSize = avatarSize(context);
+        Ui.AVATAR_DP = "small".equals(avatarSize) ? 40 : "large".equals(avatarSize) ? 64 : 52;
+        Ui.SHOW_STATUS = showStatus(context);
+        Ui.ROW_FLAT = "flat".equals(rowStyle(context));
+        Ui.MOTION_ON = !"reduced".equals(motion(context));
+        String radius = cornerRadius(context);
+        if ("sharp".equals(radius)) {
+            Ui.RADIUS_ROW = 2;
+            Ui.RADIUS_BUTTON = 2;
+        } else if ("round".equals(radius)) {
+            Ui.RADIUS_ROW = 18;
+            Ui.RADIUS_BUTTON = 14;
+        } else {
+            Ui.RADIUS_ROW = 8;
+            Ui.RADIUS_BUTTON = 6;
+        }
         return dark;
     }
 
     static String signature(Context context) {
-        return mode(context) + "|" + accent(context) + "|" + textSize(context) + "|" + density(context);
+        return mode(context) + "|" + accent(context) + "|" + textSize(context) + "|" + density(context)
+                + "|" + profileLayout(context) + "|" + avatarShape(context) + "|" + avatarSize(context)
+                + "|" + showStatus(context) + "|" + rowStyle(context) + "|" + motion(context)
+                + "|" + cornerRadius(context);
     }
 }
