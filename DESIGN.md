@@ -33,3 +33,14 @@ Audit memakai lensa jakubkrehel (better-ui/layout/colors/typography/accessibilit
 - Gerak masuk 180ms ease-out satu titik fokus, menghormati Kurangi gerak. Target sentuh minimal 48dp, tombol 52dp, nama aksesibel dipertahankan.
 - Aksi destruktif Hapus pada dialog berwarna merah dengan latar lembut. Keadaan kosong punya satu aksi jelas. Panel pembaruan bertint aksen lembut.
 - Header akun memakai kertas dan ikon ghost, progress 3dp, pill memuat gelap. R-35 tetap belum lulus sampai click-through HP fisik/emulator.
+
+## Pengaturan v1.8
+- Menu Pengaturan dikelompokkan ke Tampilan, Keterbacaan, Profil, Gerak, dan Pratinjau; judul grup eyebrow di luar kartu, judul sub-bagian di dalam kartu.
+- Ringkasan pilihan aktif (Mode, Aksen, Teks) di atas dengan tint aksen lembut.
+- Radio konsisten di kanan untuk semua pilihan termasuk warna aksen; pemisah hanya di antara baris, tidak menggantung di akhir sub-bagian; catatan hanya pada sub-bagian yang perlu penjelasan.
+- Target sentuh baris minimal 52dp, padding menghormati inset status bar dan gestur. Pratinjau `preview/pengaturan-v18-sebelum-sesudah.png` adalah mock dari layout kode, bukan tangkapan layar HP. R-35 belum lulus.
+
+## Pengaturan v1.9
+- Redesign total menu Pengaturan: layar awal ringkas satu baris per pengaturan (nama kiri, nilai aktif + chevron kanan, swatch untuk warna aksen), dikelompokkan Tampilan/Keterbacaan/Profil/Gerak, pratinjau profil satu baris di atas.
+- Ketuk baris membuka lembar pemilih bawah (bottom sheet) untuk satu pengaturan: judul, catatan, pilihan dengan tint aksen + centang untuk yang aktif, swatch warna untuk aksen, tombol Batal. Tidak ada lagi radio bertumpuk memenuhi layar.
+- Semua 11 pengaturan dan nilai tersimpan dipertahankan; baris 52dp, pilihan lembar 56dp. Pratinjau `preview/pengaturan-v19.png` mock dari layout kode, bukan tangkapan layar HP. R-35 belum lulus.

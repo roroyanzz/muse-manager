@@ -39,9 +39,9 @@ APK diterbitkan sebagai berkas teks base64 di folder `releases/` karena jalur pu
 
 Manifest saat ini:
 
-- `versionCode`: 8
-- `versionName`: 1.7
-- APK base64: `releases/muse-multi-manager-1.7.apk.b64`
+- `versionCode`: 10
+- `versionName`: 1.9
+- APK base64: `releases/muse-multi-manager-1.9.apk.b64`
 - SHA-256 APK hasil decode ada di `update.json`
 
 ## Unduh dan instal di HP
@@ -75,3 +75,9 @@ Butuh JDK 17, Android SDK platform 35, build-tools 35.0.0, dan keystore penandat
 ## Tampilan v1.7
 
 Versi 1.7 menerapkan rangkaian skill antarmuka jakubkrehel, emilkowalski, ibelick/ui-skills, dan anti-slop: header ringan tanpa panel gelap besar, daftar akun berkelompok dengan chevron dan titik status, tombol Tambah profil pill melayang, Pengaturan berkelompok inset dengan pilihan aktif bertint aksen, dialog destruktif yang jelas, dan gerak masuk 180ms yang menghormati Kurangi gerak. Pratinjau sebelum/sesudah ada di `preview/ui-v17-sebelum-sesudah.png` (mock dari layout kode, bukan tangkapan layar HP).
+
+## Pengaturan v1.8
+Versi 1.8 merapikan menu Pengaturan: pilihan dikelompokkan ke Tampilan, Keterbacaan, Profil, Gerak, dan Pratinjau, ada ringkasan pilihan aktif di atas, radio konsisten di kanan, dan garis pemisah tidak lagi menggantung di akhir grup. Semua fungsi pengaturan v1.7 dipertahankan. Pratinjau sebelum/sesudah ada di `preview/pengaturan-v18-sebelum-sesudah.png` (mock dari layout kode, bukan tangkapan layar HP).
+
+## Pengaturan v1.9
+Versi 1.9 merombak menu Pengaturan jadi daftar ringkas: satu baris per pengaturan dengan nilai aktif di kanan, ketuk baris membuka lembar pemilih di bawah layar untuk pengaturan itu saja. Warna aksen memakai swatch, pilihan aktif bertanda centang. Semua fungsi pengaturan sebelumnya dipertahankan. Pratinjau ada di `preview/pengaturan-v19.png` (mock dari layout kode, bukan tangkapan layar HP).
