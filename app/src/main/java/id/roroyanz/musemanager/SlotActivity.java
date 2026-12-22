@@ -132,7 +132,7 @@ abstract class SlotActivity extends Activity {
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(Ui.dp(this, 8), Ui.dp(this, 6), Ui.dp(this, 8), Ui.dp(this, 6));
-        bar.setBackgroundColor(Ui.SURFACE);
+        bar.setBackgroundColor(Ui.PAPER);
 
         android.widget.ImageButton profiles = Ui.iconButton(this, R.drawable.ic_back,
                 "Kembali ke daftar profil", Ui.INK);
@@ -183,7 +183,7 @@ abstract class SlotActivity extends Activity {
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setMax(100);
         progress.setProgressTintList(android.content.res.ColorStateList.valueOf(Ui.ACCENT_LINE));
-        root.addView(progress, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 4)));
+        root.addView(progress, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 3)));
 
         FrameLayout frame = new FrameLayout(this);
         frame.addView(webView, new FrameLayout.LayoutParams(
@@ -191,7 +191,9 @@ abstract class SlotActivity extends Activity {
 
         loadingText = Ui.text(this, "Memuat halaman Muse", 14, Ui.INK, false);
         loadingText.setGravity(Gravity.CENTER);
-        loadingText.setBackground(Ui.box(this, Ui.SURFACE, Ui.LINE, Ui.RADIUS_BUTTON));
+        loadingText.setBackground(Ui.box(this, Ui.HERO, android.graphics.Color.TRANSPARENT, 999));
+        loadingText.setTextColor(Ui.HERO_TEXT);
+        loadingText.setElevation(Ui.dp(this, 4));
         loadingText.setPadding(Ui.dp(this, 16), Ui.dp(this, 10), Ui.dp(this, 16), Ui.dp(this, 10));
         FrameLayout.LayoutParams loadingParams = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);

@@ -20,3 +20,16 @@ Reading this as: aplikasi utilitas pribadi Android untuk memilih akun Muse Joko,
 - Tipografi sans bawaan Android dipakai untuk keterbacaan dan ukuran berkas kecil.
 - Pemeriksa pembaruan v1.5 memakai alamat anti-cache unik untuk manifest dan unduhan APK. Panel pembaruan tetap hanya tampil saat ada aksi nyata, dan validasi host, SHA-256, ukuran, package, serta versionCode tidak berubah.
 - Aksi Tambah profil v1.6 berada pada bilah bawah tetap di layar akun, di atas area navigasi/gestur, dengan padding konten agar akun terakhir tidak tertutup.
+
+## Redesign v1.7 — seluruh rangkaian skill antarmuka
+
+Audit memakai lensa jakubkrehel (better-ui/layout/colors/typography/accessibility/motion/writing/interface), emilkowalski (apple-design, emil-design-eng, animate, gestures, mobile-native, animation-performance, interrupt-ui, prototype/variant sebagai pembanding arah), ibelick/ui-skills (baseline-ui, improve-ui, fixing-accessibility, fixing-motion-performance, ui-skills-root), dan anti-slop. Skill yang tidak relevan untuk APK Android native dilewati: write-swift, ask-sonner, animate-expo, pick-ui-library, filming/photographing-software, session-reels, fixing-metadata web.
+
+- Panel identitas gelap besar dihapus. Header kini mark kucing kecil, tombol pengaturan ghost, judul besar 32sp di atas kertas, subjudul, dan pill kepercayaan satu baris dengan titik status.
+- Daftar akun menjadi daftar berkelompok satu permukaan radius 18dp dengan pemisah inset, chevron buka, titik status sesi, dan menu ghost. Grid tetap pilihan pengguna.
+- Tombol Tambah profil menjadi pill melayang berelevasi di bilah bawah transparan, label "+ Tambah profil".
+- Pengaturan: judul bagian eyebrow di luar kartu, deskripsi singkat, kartu inset radius 18dp, pemisah inset, pilihan aktif bertint aksen lembut.
+- Palet kertas lebih netral, garis lebih lembut, radius lembut 16/14dp, tipografi sans-serif-medium, line-height 1,18. Kontras terhitung: teks utama 15,44:1, teks sekunder 5,84:1, putih di aksen 5,92:1, mode gelap 17,38:1 dan 10,49:1.
+- Gerak masuk 180ms ease-out satu titik fokus, menghormati Kurangi gerak. Target sentuh minimal 48dp, tombol 52dp, nama aksesibel dipertahankan.
+- Aksi destruktif Hapus pada dialog berwarna merah dengan latar lembut. Keadaan kosong punya satu aksi jelas. Panel pembaruan bertint aksen lembut.
+- Header akun memakai kertas dan ikon ghost, progress 3dp, pill memuat gelap. R-35 tetap belum lulus sampai click-through HP fisik/emulator.

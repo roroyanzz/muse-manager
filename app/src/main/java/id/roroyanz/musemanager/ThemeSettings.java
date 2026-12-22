@@ -138,21 +138,21 @@ final class ThemeSettings {
     static boolean apply(Context context) {
         boolean dark = isDark(context);
         if (dark) {
-            Ui.PAPER = Color.rgb(16, 22, 19);
-            Ui.SURFACE = Color.rgb(26, 33, 29);
-            Ui.INK = Color.rgb(241, 246, 242);
-            Ui.MUTED = Color.rgb(190, 202, 194);
-            Ui.LINE = Color.rgb(62, 76, 68);
-            Ui.HERO = Color.rgb(31, 43, 36);
+            Ui.PAPER = Color.rgb(13, 19, 16);
+            Ui.SURFACE = Color.rgb(24, 33, 28);
+            Ui.INK = Color.rgb(243, 247, 244);
+            Ui.MUTED = Color.rgb(183, 197, 188);
+            Ui.LINE = Color.rgb(48, 62, 54);
+            Ui.HERO = Color.rgb(30, 43, 36);
             Ui.HERO_TEXT = Color.rgb(248, 250, 247);
             Ui.HERO_MUTED = Color.rgb(196, 209, 201);
         } else {
-            Ui.PAPER = Color.rgb(238, 243, 240);
+            Ui.PAPER = Color.rgb(244, 246, 243);
             Ui.SURFACE = Color.rgb(255, 255, 255);
-            Ui.INK = Color.rgb(23, 32, 27);
-            Ui.MUTED = Color.rgb(78, 92, 84);
-            Ui.LINE = Color.rgb(205, 216, 209);
-            Ui.HERO = Color.rgb(23, 32, 27);
+            Ui.INK = Color.rgb(20, 32, 26);
+            Ui.MUTED = Color.rgb(84, 99, 90);
+            Ui.LINE = Color.rgb(222, 229, 224);
+            Ui.HERO = Color.rgb(20, 32, 26);
             Ui.HERO_TEXT = Color.rgb(248, 250, 247);
             Ui.HERO_MUTED = Color.rgb(196, 209, 201);
         }
@@ -166,6 +166,9 @@ final class ThemeSettings {
                 Ui.ACCENT_LINE = dark ? ACCENT_LINES_DARK[i] : Ui.ACCENT;
             }
         }
+        Ui.ACCENT_SOFT = Ui.blend(Ui.ACCENT, Ui.PAPER, dark ? 0.78f : 0.90f);
+        Ui.SUCCESS = dark ? Color.rgb(96, 205, 140) : Color.rgb(32, 122, 68);
+        Ui.DANGER = dark ? Color.rgb(255, 150, 140) : Color.rgb(176, 42, 38);
         String text = textSize(context);
         Ui.TEXT_SCALE = "small".equals(text) ? 0.92f : "large".equals(text) ? 1.12f : 1.0f;
         String density = density(context);
@@ -180,14 +183,14 @@ final class ThemeSettings {
         Ui.MOTION_ON = !"reduced".equals(motion(context));
         String radius = cornerRadius(context);
         if ("sharp".equals(radius)) {
-            Ui.RADIUS_ROW = 2;
-            Ui.RADIUS_BUTTON = 2;
+            Ui.RADIUS_ROW = 4;
+            Ui.RADIUS_BUTTON = 4;
         } else if ("round".equals(radius)) {
-            Ui.RADIUS_ROW = 18;
-            Ui.RADIUS_BUTTON = 14;
+            Ui.RADIUS_ROW = 22;
+            Ui.RADIUS_BUTTON = 999;
         } else {
-            Ui.RADIUS_ROW = 8;
-            Ui.RADIUS_BUTTON = 6;
+            Ui.RADIUS_ROW = 16;
+            Ui.RADIUS_BUTTON = 14;
         }
         return dark;
     }

@@ -51,7 +51,7 @@ public class SettingsActivity extends Activity {
         LinearLayout titles = new LinearLayout(this);
         titles.setOrientation(LinearLayout.VERTICAL);
         titles.setPadding(Ui.dp(this, 12), 0, 0, 0);
-        titles.addView(Ui.singleLine(Ui.text(this, "Pengaturan", 24, Ui.INK, true)));
+        titles.addView(Ui.singleLine(Ui.text(this, "Pengaturan", 28, Ui.INK, true)));
         titles.addView(Ui.singleLine(Ui.text(this, "Tampilan tersimpan otomatis", 14, Ui.MUTED, false)));
         header.addView(titles, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         root.addView(header);
@@ -163,20 +163,22 @@ public class SettingsActivity extends Activity {
     }
 
     private void addSection(LinearLayout root, String title, String note) {
+        TextView heading = Ui.eyebrow(this, title);
+        LinearLayout.LayoutParams headingParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        headingParams.topMargin = Ui.space(this, 22);
+        headingParams.leftMargin = Ui.dp(this, 4);
+        root.addView(heading, headingParams);
+        TextView detail = Ui.text(this, note, 13, Ui.MUTED, false);
+        detail.setPadding(Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 8));
+        root.addView(detail);
         currentGroup = new LinearLayout(this);
         currentGroup.setOrientation(LinearLayout.VERTICAL);
-        currentGroup.setBackground(Ui.box(this, Ui.SURFACE, Ui.LINE, Math.max(Ui.RADIUS_ROW, 12)));
-        currentGroup.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14));
-        LinearLayout.LayoutParams groupParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        groupParams.topMargin = Ui.space(this, 14);
-        currentGroup.setLayoutParams(groupParams);
-        TextView heading = Ui.text(this, title, 17, Ui.INK, true);
-        currentGroup.addView(heading);
-        TextView detail = Ui.text(this, note, 13, Ui.MUTED, false);
-        detail.setPadding(0, Ui.dp(this, 3), 0, Ui.space(this, 10));
-        currentGroup.addView(detail);
-        root.addView(currentGroup);
+        currentGroup.setBackground(Ui.box(this, Ui.SURFACE, Ui.LINE, Math.max(Ui.RADIUS_ROW, 18)));
+        currentGroup.setPadding(Ui.dp(this, 8), Ui.dp(this, 6), Ui.dp(this, 8), Ui.dp(this, 6));
+        currentGroup.setElevation(Ui.dp(this, 1));
+        root.addView(currentGroup, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
     /**
@@ -233,8 +235,9 @@ public class SettingsActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setBackground(Ui.stateBox(this, Color.TRANSPARENT, Color.TRANSPARENT,
-                Ui.RADIUS_ROW, Ui.blend(Ui.SURFACE, Ui.INK, 0.07f), Ui.ACCENT_LINE));
+        row.setBackground(Ui.stateBox(this,
+                selected ? Ui.ACCENT_SOFT : Color.TRANSPARENT, Color.TRANSPARENT,
+                12, Ui.blend(Ui.SURFACE, Ui.INK, 0.07f), Ui.ACCENT_LINE));
         row.setPadding(Ui.space(this, 4), Ui.space(this, 4), Ui.space(this, 4), Ui.space(this, 4));
         row.setMinimumHeight(Ui.dp(this, 56));
         row.setClickable(true);
@@ -247,10 +250,6 @@ public class SettingsActivity extends Activity {
     private void addChoiceRow(LinearLayout row) {
         currentGroup.addView(row, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        View divider = new View(this);
-        divider.setBackgroundColor(Ui.LINE);
-        divider.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        currentGroup.addView(divider, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 1)));
+        currentGroup.addView(Ui.insetDivider(this, 56));
     }
 }

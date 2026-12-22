@@ -79,53 +79,65 @@ public class MainActivity extends Activity {
         scroll.addView(root, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        LinearLayout hero = new LinearLayout(this);
-        hero.setOrientation(LinearLayout.VERTICAL);
-        hero.setBackground(Ui.box(this, Ui.HERO, android.graphics.Color.TRANSPARENT,
-                Math.max(Ui.RADIUS_ROW, 14)));
-        hero.setPadding(Ui.dp(this, 18), Ui.dp(this, 18), Ui.dp(this, 18), Ui.dp(this, 18));
-        LinearLayout.LayoutParams heroParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        heroParams.bottomMargin = Ui.dp(this, 16);
-        hero.setLayoutParams(heroParams);
-
-        LinearLayout header = new LinearLayout(this);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setGravity(Gravity.CENTER_VERTICAL);
+        // Header ringan: identitas kecil di atas, judul besar di kertas.
+        // Satu aksen saja, tanpa panel gelap besar yang mendominasi layar.
+        LinearLayout topRow = new LinearLayout(this);
+        topRow.setOrientation(LinearLayout.HORIZONTAL);
+        topRow.setGravity(Gravity.CENTER_VERTICAL);
         ImageView cat = new ImageView(this);
         cat.setImageResource(R.drawable.cat_mark);
         cat.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        cat.setBackground(Ui.box(this, Ui.HERO_TEXT, android.graphics.Color.TRANSPARENT, 12));
-        cat.setPadding(Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6));
-        header.addView(cat, new LinearLayout.LayoutParams(Ui.dp(this, 52), Ui.dp(this, 52)));
-
-        LinearLayout titleBox = new LinearLayout(this);
-        titleBox.setOrientation(LinearLayout.VERTICAL);
-        titleBox.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 8), 0);
-        titleBox.addView(Ui.singleLine(Ui.text(this, "Muse Manager", 24, Ui.HERO_TEXT, true)));
-        titleBox.addView(Ui.singleLine(Ui.text(this, "Pilih akun Muse yang akan dibuka", 14, Ui.HERO_MUTED, false)));
-        header.addView(titleBox, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        cat.setBackground(Ui.box(this, Ui.HERO, android.graphics.Color.TRANSPARENT, 14));
+        cat.setPadding(Ui.dp(this, 7), Ui.dp(this, 7), Ui.dp(this, 7), Ui.dp(this, 7));
+        topRow.addView(cat, new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
+        View topSpacer = new View(this);
+        topRow.addView(topSpacer, new LinearLayout.LayoutParams(0, 1, 1));
         android.widget.ImageButton settings = Ui.iconButton(this, R.drawable.ic_settings,
-                "Buka pengaturan tampilan", Ui.HERO_TEXT);
-        settings.setBackground(Ui.stateBox(this, Ui.HERO, Ui.HERO_MUTED, Ui.RADIUS_BUTTON,
-                Ui.blend(Ui.HERO, Ui.HERO_TEXT, 0.18f), Ui.HERO_TEXT));
+                "Buka pengaturan tampilan", Ui.INK);
         settings.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
-        header.addView(settings, new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
-        hero.addView(header);
+        topRow.addView(settings, new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
+        root.addView(topRow);
 
-        TextView note = Ui.text(this,
-                "Masuk tetap melalui halaman resmi Muse. Aplikasi ini tidak menyimpan kata sandi.",
-                13, Ui.HERO_MUTED, false);
-        note.setPadding(0, Ui.dp(this, 14), 0, 0);
-        hero.addView(note);
-        root.addView(hero);
-        Ui.animateIn(hero);
+        TextView appTitle = Ui.text(this, "Muse Manager", 32, Ui.INK, true);
+        appTitle.setPadding(0, Ui.dp(this, 18), 0, 0);
+        root.addView(appTitle);
+        TextView appSubtitle = Ui.text(this, "Pilih akun Muse yang akan dibuka.", 15, Ui.MUTED, false);
+        appSubtitle.setPadding(0, Ui.dp(this, 6), 0, 0);
+        root.addView(appSubtitle);
+
+        LinearLayout trust = new LinearLayout(this);
+        trust.setOrientation(LinearLayout.HORIZONTAL);
+        trust.setGravity(Gravity.CENTER_VERTICAL);
+        trust.setBackground(Ui.box(this, Ui.SURFACE, Ui.LINE, 999));
+        trust.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 14), Ui.dp(this, 8));
+        trust.addView(Ui.statusDot(this), new LinearLayout.LayoutParams(Ui.dp(this, 8), Ui.dp(this, 8)));
+        TextView trustText = Ui.text(this,
+                "Masuk melalui halaman resmi Muse. Kata sandi tidak disimpan.",
+                12, Ui.MUTED, false);
+        trustText.setPadding(Ui.dp(this, 8), 0, 0, 0);
+        trust.addView(trustText);
+        LinearLayout.LayoutParams trustParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        trustParams.topMargin = Ui.dp(this, 16);
+        trustParams.bottomMargin = Ui.dp(this, 22);
+        root.addView(trust, trustParams);
+        Ui.animateIn(appTitle);
         root.addView(buildUpdatePanel());
 
-        accountsTitle = Ui.text(this,
-                "Akun · " + profiles.size() + " dari 12", 17, Ui.INK, true);
-        accountsTitle.setPadding(0, 0, 0, Ui.dp(this, 10));
-        root.addView(accountsTitle);
+        LinearLayout accountsHeader = new LinearLayout(this);
+        accountsHeader.setOrientation(LinearLayout.HORIZONTAL);
+        accountsHeader.setGravity(Gravity.CENTER_VERTICAL);
+        accountsHeader.addView(Ui.eyebrow(this, "Akun"));
+        View accountsSpacer = new View(this);
+        accountsHeader.addView(accountsSpacer, new LinearLayout.LayoutParams(0, 1, 1));
+        accountsTitle = Ui.text(this, profiles.size() + " dari 12", 12, Ui.MUTED, true);
+        accountsTitle.setBackground(Ui.box(this, Ui.SURFACE, Ui.LINE, 999));
+        accountsTitle.setPadding(Ui.dp(this, 10), Ui.dp(this, 4), Ui.dp(this, 10), Ui.dp(this, 4));
+        accountsHeader.addView(accountsTitle);
+        LinearLayout.LayoutParams accountsParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        accountsParams.bottomMargin = Ui.dp(this, 10);
+        root.addView(accountsHeader, accountsParams);
 
         LinearLayout emptyBox = new LinearLayout(this);
         emptyBox.setOrientation(LinearLayout.VERTICAL);
@@ -137,6 +149,12 @@ public class MainActivity extends Activity {
                 14, Ui.MUTED, false);
         emptyDetail.setPadding(0, Ui.dp(this, 4), 0, 0);
         emptyBox.addView(emptyDetail);
+        android.widget.Button emptyAction = Ui.button(this, "Tambah profil pertama", true);
+        emptyAction.setOnClickListener(v -> showNameDialog(null));
+        LinearLayout.LayoutParams emptyActionParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        emptyActionParams.topMargin = Ui.dp(this, 14);
+        emptyBox.addView(emptyAction, emptyActionParams);
         LinearLayout.LayoutParams emptyParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         emptyParams.bottomMargin = Ui.dp(this, 10);
@@ -151,18 +169,14 @@ public class MainActivity extends Activity {
         // Bilah aksi bawah tetap terlihat di daftar maupun grid akun.
         LinearLayout bottomBar = new LinearLayout(this);
         bottomBar.setOrientation(LinearLayout.VERTICAL);
-        bottomBar.setBackgroundColor(Ui.PAPER);
-        bottomBar.setElevation(Ui.dp(this, 8));
-        View divider = new View(this);
-        divider.setBackgroundColor(Ui.LINE);
-        bottomBar.addView(divider, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Ui.dp(this, 1))));
+        bottomBar.setBackgroundColor(android.graphics.Color.TRANSPARENT);
 
         LinearLayout bottomContent = new LinearLayout(this);
         bottomContent.setOrientation(LinearLayout.VERTICAL);
         bottomContent.setPadding(Ui.space(this, 20), Ui.dp(this, 12),
                 Ui.space(this, 20), Ui.dp(this, 12));
-        addButton = Ui.button(this, "Tambah profil", true);
+        addButton = Ui.button(this, "+  Tambah profil", true);
+        addButton.setElevation(Ui.dp(this, 6));
         addButton.setMinimumHeight(Ui.dp(this, 52));
         addButton.setContentDescription("Tambah profil akun Muse");
         bottomContent.addView(addButton, new LinearLayout.LayoutParams(
@@ -194,8 +208,9 @@ public class MainActivity extends Activity {
     private View buildUpdatePanel() {
         updatePanel = new LinearLayout(this);
         updatePanel.setOrientation(LinearLayout.VERTICAL);
-        updatePanel.setBackground(Ui.rowBackground(this));
-        updatePanel.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 16), Ui.dp(this, 14));
+        updatePanel.setBackground(Ui.box(this, Ui.ACCENT_SOFT, android.graphics.Color.TRANSPARENT,
+                Math.max(Ui.RADIUS_ROW, 18)));
+        updatePanel.setPadding(Ui.dp(this, 18), Ui.dp(this, 16), Ui.dp(this, 18), Ui.dp(this, 16));
         LinearLayout.LayoutParams panelParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         panelParams.bottomMargin = Ui.dp(this, 18);
@@ -371,12 +386,12 @@ public class MainActivity extends Activity {
 
     private void renderProfiles() {
         if (accountsTitle != null) {
-            accountsTitle.setText("Akun · " + profiles.size() + " dari 12");
+            accountsTitle.setText(profiles.size() + " dari 12");
         }
         if (addButton != null) {
             boolean full = profiles.size() >= 12;
             addButton.setEnabled(!full);
-            addButton.setText(full ? "Batas 12 profil tercapai" : "Tambah profil");
+            addButton.setText(full ? "Batas 12 profil tercapai" : "+  Tambah profil");
         }
         list.removeAllViews();
         empty.setVisibility(profiles.isEmpty() ? View.VISIBLE : View.GONE);
@@ -407,9 +422,18 @@ public class MainActivity extends Activity {
             }
             return;
         }
-        for (ProfileStore.Profile profile : profiles) {
-            list.addView(profileRow(profile));
+        // Daftar berkelompok: satu permukaan, baris dipisah garis inset.
+        LinearLayout group = new LinearLayout(this);
+        group.setOrientation(LinearLayout.VERTICAL);
+        if (!Ui.ROW_FLAT) {
+            group.setBackground(Ui.box(this, Ui.SURFACE, Ui.LINE, Math.max(Ui.RADIUS_ROW, 18)));
+            group.setElevation(Ui.dp(this, 1));
         }
+        for (int i = 0; i < profiles.size(); i++) {
+            if (i > 0) group.addView(Ui.insetDivider(this, 84));
+            group.addView(profileRow(profiles.get(i)));
+        }
+        list.addView(group);
     }
 
     private View profileCell(ProfileStore.Profile profile) {
@@ -437,6 +461,11 @@ public class MainActivity extends Activity {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
         android.widget.Button manage = Ui.button(this, "Atur profil", false);
+        manage.setTextColor(Ui.ACCENT_LINE);
+        manage.setBackground(Ui.stateBox(this, android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT, 999,
+                Ui.blend(Ui.SURFACE, Ui.INK, 0.07f), Ui.ACCENT_LINE));
+        manage.setElevation(0);
         manage.setContentDescription("Atur profil " + profile.name);
         manage.setOnClickListener(v -> showManageDialog(profile));
         LinearLayout.LayoutParams manageParams = new LinearLayout.LayoutParams(
@@ -450,12 +479,10 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setBackground(Ui.rowBackground(this));
-        row.setPadding(Ui.space(this, 14), Ui.space(this, 12), Ui.space(this, 10), Ui.space(this, 12));
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.bottomMargin = Ui.dp(this, 10);
-        row.setLayoutParams(params);
+        row.setBackground(Ui.stateBox(this, android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT, Math.max(Ui.RADIUS_ROW, 18),
+                Ui.blend(Ui.SURFACE, Ui.INK, 0.06f), Ui.ACCENT_LINE));
+        row.setPadding(Ui.space(this, 16), Ui.space(this, 14), Ui.space(this, 8), Ui.space(this, 14));
         row.setMinimumHeight(Math.max(Ui.dp(this, 64), Ui.space(this, 72)));
         row.setClickable(true);
         row.setFocusable(true);
@@ -469,11 +496,24 @@ public class MainActivity extends Activity {
         labels.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 8), 0);
         labels.addView(Ui.singleLine(Ui.text(this, profile.name, 18, Ui.INK, true)));
         if (Ui.SHOW_STATUS) {
-            labels.addView(Ui.singleLine(Ui.text(this, AvatarStore.exists(this, profile.slot)
-                    ? "Foto profil terpasang · Sesi terpisah"
-                    : "Sesi terpisah", 13, Ui.MUTED, false)));
+            LinearLayout statusRow = new LinearLayout(this);
+            statusRow.setOrientation(LinearLayout.HORIZONTAL);
+            statusRow.setGravity(Gravity.CENTER_VERTICAL);
+            statusRow.setPadding(0, Ui.dp(this, 3), 0, 0);
+            statusRow.addView(Ui.statusDot(this),
+                    new LinearLayout.LayoutParams(Ui.dp(this, 7), Ui.dp(this, 7)));
+            TextView statusText = Ui.singleLine(Ui.text(this, AvatarStore.exists(this, profile.slot)
+                    ? "Sesi terpisah · Foto profil terpasang"
+                    : "Sesi terpisah", 13, Ui.MUTED, false));
+            statusText.setPadding(Ui.dp(this, 7), 0, 0, 0);
+            statusRow.addView(statusText);
+            labels.addView(statusRow);
         }
         row.addView(labels, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        TextView chevron = Ui.text(this, "›", 22, Ui.MUTED, false);
+        chevron.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        chevron.setPadding(Ui.dp(this, 2), 0, Ui.dp(this, 2), Ui.dp(this, 2));
+        row.addView(chevron);
 
         android.widget.ImageButton manage = Ui.iconButton(this, R.drawable.ic_more,
                 "Atur profil " + profile.name, Ui.MUTED);

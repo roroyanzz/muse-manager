@@ -39,9 +39,9 @@ APK diterbitkan sebagai berkas teks base64 di folder `releases/` karena jalur pu
 
 Manifest saat ini:
 
-- `versionCode`: 7
-- `versionName`: 1.6
-- APK base64: `releases/muse-multi-manager-1.6.apk.b64`
+- `versionCode`: 8
+- `versionName`: 1.7
+- APK base64: `releases/muse-multi-manager-1.7.apk.b64`
 - SHA-256 APK hasil decode ada di `update.json`
 
 ## Unduh dan instal di HP
@@ -70,3 +70,8 @@ Butuh JDK 17, Android SDK platform 35, build-tools 35.0.0, dan keystore penandat
 - Menghapus profil membersihkan cookie dan storage WebView slot tersebut sebelum metadata profil dihapus.
 - Sinkronisasi foto profil bergantung pada avatar akun yang tampil di halaman Muse. Bila halaman berubah atau avatar tidak tampil, sinkronisasi dapat gagal dan pilihan foto dari galeri adalah cadangannya.
 - Pemeriksaan update membutuhkan internet. Bila offline atau manifest gagal dibaca, daftar akun tetap dapat dipakai dan tombol Coba lagi tersedia.
+
+
+## Tampilan v1.7
+
+Versi 1.7 menerapkan rangkaian skill antarmuka jakubkrehel, emilkowalski, ibelick/ui-skills, dan anti-slop: header ringan tanpa panel gelap besar, daftar akun berkelompok dengan chevron dan titik status, tombol Tambah profil pill melayang, Pengaturan berkelompok inset dengan pilihan aktif bertint aksen, dialog destruktif yang jelas, dan gerak masuk 180ms yang menghormati Kurangi gerak. Pratinjau sebelum/sesudah ada di `preview/ui-v17-sebelum-sesudah.png` (mock dari layout kode, bukan tangkapan layar HP).
